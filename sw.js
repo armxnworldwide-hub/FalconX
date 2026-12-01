@@ -1,4 +1,4 @@
-const CACHE_NAME = 'falcon-pwa-v24';
+const CACHE_NAME = 'falcon-pwa-v28';
 const LEGACY_CACHE_NAMES = ['falcon-offline-v3', 'falcon-offline-v2'];
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './sw.js', './images/falconn.jpeg'];
 const MEDIA_RE = /\/(songs|images)\//;
