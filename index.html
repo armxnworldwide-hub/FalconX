@@ -31052,8 +31052,6 @@ title: "Bore",
     
         let isDragging = false;
         let activeDragTrack = null;
-        let activeDragStartX = 0;
-        let activeDragDidMove = false;
         let lastPlaybackSaveAt = 0;
 
         function updateNowPlayingIndicator() {
@@ -31093,29 +31091,23 @@ title: "Bore",
             if (!track) return;
             isDragging = true;
             activeDragTrack = track;
-            activeDragStartX = getClientX(e);
-            activeDragDidMove = false;
             track.classList.add('dragging');
             track.setPointerCapture?.(e.pointerId);
-            seekFromClientX(track, activeDragStartX);
+            seekFromClientX(track, getClientX(e));
             if (e.cancelable) e.preventDefault();
         }
 
         function updateProgressFromEvent(e) {
             if (!isDragging || !activeDragTrack) return;
             const clientX = getClientX(e);
-            if (Math.abs(clientX - activeDragStartX) > 6) activeDragDidMove = true;
             seekFromClientX(activeDragTrack, clientX);
         }
 
-        function endDrag(e) {
-            const openPlayerOnTap = e?.type === 'pointerup' && activeDragTrack === document.getElementById('progressTrack') && !activeDragDidMove;
+        function endDrag() {
             isDragging = false;
             document.getElementById('progressTrack')?.classList.remove('dragging');
             document.getElementById('fsProgressTrack')?.classList.remove('dragging');
             activeDragTrack = null;
-            activeDragDidMove = false;
-            if (openPlayerOnTap) openFullPlayer();
         }
 
         window.addEventListener('pointermove', (e) => { if (isDragging) updateProgressFromEvent(e); }, { passive: true });
