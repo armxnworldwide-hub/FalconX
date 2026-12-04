@@ -28598,6 +28598,7 @@ title: "Bore",
         let pageFrozen = false;
         let playbackIntended = false;
         let iosStallRecoveryTimer = null;
+        let audioInterruptionRecoveryTimer = null;
         let queuePanelOpen = false,
             modalCallback = null,
             currentPlaylistId = null;
@@ -30198,13 +30199,22 @@ title: "Bore",
         }
 
         function ensureAudioPlayback(reason = 'resume') {
-            if (!USE_IOS_NATIVE_PLAYBACK || !currentSong || !playbackIntended || document.hidden || pageFrozen) return;
+            if (!currentSong || !playbackIntended || pageFrozen) return;
             if (!audio.paused || audio.ended) return;
             audio.play().then(() => {
                 resumeAudioContext(reason);
             }).catch(() => {
                 // The next visibility/focus event will retry without overriding user pause intent.
             });
+        }
+
+        function scheduleAudioInterruptionRecovery() {
+            window.clearTimeout(audioInterruptionRecoveryTimer);
+            if (!currentSong || !playbackIntended || audio.ended) return;
+            audioInterruptionRecoveryTimer = window.setTimeout(() => {
+                audioInterruptionRecoveryTimer = null;
+                ensureAudioPlayback('audio-interruption');
+            }, 750);
         }
 
         function scheduleIOSStallRecovery(reason = 'stall') {
@@ -33941,6 +33951,8 @@ title: "Bore",
         });
         audio.addEventListener('play',()=>{ 
             window.clearTimeout(iosStallRecoveryTimer);
+            window.clearTimeout(audioInterruptionRecoveryTimer);
+            audioInterruptionRecoveryTimer = null;
             playbackIntended = true;
             setPlayButtonIcons(false);
             if(currentArtistKey) updateArtistPlayingState(false);
@@ -33960,6 +33972,7 @@ title: "Bore",
         audio.addEventListener('pause',()=>{ 
             setTimelinePlaybackEffect(false);
             setPlayButtonIcons(true);
+            scheduleAudioInterruptionRecovery();
             if (!crossfadeTransitionActive) {
                 if (crossfadeTimer) {
                     clearTimeout(crossfadeTimer);
