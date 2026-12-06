@@ -267,7 +267,15 @@ const firebaseConfig = {
         const badge = document.getElementById('syncBadge');
         if (!dot || !label || !badge) return;
         dot.className = `sync-dot${state === 'synced' ? ' synced' : state === 'syncing' ? ' syncing' : state === 'error' ? ' error' : ''}`;
-        badge.classList.toggle('sync-pill--synced', state === 'synced');
+        const statusClass = state === 'synced'
+            ? 'sync-pill--synced'
+            : state === 'syncing'
+                ? 'sync-pill--syncing'
+                : state === 'error'
+                    ? 'sync-pill--error'
+                    : 'sync-pill--neutral';
+        badge.classList.remove('sync-pill--neutral', 'sync-pill--syncing', 'sync-pill--error', 'sync-pill--synced');
+        badge.classList.add(statusClass);
         if (state === 'synced') {
             const at = lastSyncedAt || Date.now();
             label.textContent = `Synced · ${new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
@@ -278,7 +286,7 @@ const firebaseConfig = {
             badge.title = detail || 'Syncing your FalconX library';
             badge.setAttribute('aria-label', badge.title);
         } else if (state === 'error') {
-            label.textContent = 'Sync issue';
+            label.textContent = 'Sync failed';
             badge.title = detail || 'Cloud sync needs attention';
             badge.setAttribute('aria-label', badge.title);
         } else {
@@ -1367,7 +1375,7 @@ const firebaseConfig = {
     const label = document.getElementById('syncLabel');
     const badge = document.getElementById('syncBadge');
     if (dot) dot.className = 'sync-dot error';
-    if (label) label.textContent = 'Sync issue';
+    if (label) label.textContent = 'Sync failed';
     if (badge) {
         badge.title = 'Cloud sync could not start. Your library remains available on this device.';
         badge.setAttribute('aria-label', badge.title);
