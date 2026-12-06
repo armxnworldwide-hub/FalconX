@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="FalconX">
     <link rel="apple-touch-icon" href="images/falconn.jpeg">
-    <title>FalconX</title>
+    <title>FalconX by @armxnworldwide</title>
     <link rel="icon" type="image/jpeg" href="images/falconn.jpeg">
     <link rel="manifest" href="./manifest.webmanifest">
     <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -23881,6 +23881,21 @@
             }
         }
 
+        .sort-control-row:not(.has-liked-download) {
+            justify-content: flex-start;
+            padding: 8px 10px 0;
+        }
+
+        .sort-control-row .sort-trigger {
+            width: auto;
+            max-width: 100%;
+            min-height: 32px;
+            justify-content: flex-start;
+            gap: 7px;
+            padding: 6px 10px;
+            font-size: .72rem;
+        }
+
         @media (max-width: 768px) {
             .fx-home-v2 .hx-station-panel {
                 display: none;
@@ -23888,6 +23903,75 @@
 
             .fx-home-v2 .hx-rec-section {
                 display: none;
+            }
+
+            .sort-sheet {
+                align-items: center;
+                padding: 16px;
+                background: rgba(0, 0, 0, .66);
+                backdrop-filter: blur(5px);
+                -webkit-backdrop-filter: blur(5px);
+            }
+
+            .sort-control-row:not(.has-liked-download) {
+                justify-content: flex-start;
+                padding: 8px 10px 0;
+            }
+
+            .sort-control-row .sort-trigger {
+                width: auto;
+                min-height: 32px;
+            }
+
+            .sort-sheet-card {
+                display: flex;
+                flex-direction: column;
+                width: min(340px, 100%);
+                max-height: min(45vh, 380px);
+                overflow: hidden;
+                padding: 12px;
+                border-radius: 20px;
+                background: linear-gradient(180deg, #1b1c1e, #111214);
+                border-color: rgba(255, 255, 255, .1);
+                box-shadow: 0 20px 60px rgba(0, 0, 0, .55);
+            }
+
+            .sort-sheet-title {
+                flex: 0 0 auto;
+                margin: 0 2px 8px;
+                padding: 0 2px 9px;
+                border-bottom: 1px solid rgba(255, 255, 255, .08);
+                font-size: .72rem;
+                letter-spacing: 1px;
+            }
+
+            .sort-options-list {
+                display: flex;
+                flex: 1 1 auto;
+                flex-direction: column;
+                gap: 2px;
+                min-height: 0;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                scrollbar-width: thin;
+                scrollbar-color: rgba(255, 255, 255, .18) transparent;
+            }
+
+            .sort-option {
+                flex: 0 0 auto;
+                min-height: 40px;
+                padding: 7px 9px;
+                border-radius: 10px;
+                grid-template-columns: 24px minmax(0, 1fr) 20px;
+                gap: 7px;
+                font-size: .8rem;
+            }
+
+            .sort-close {
+                flex: 0 0 auto;
+                min-height: 36px;
+                margin-top: 7px;
+                border-radius: 10px;
             }
         }
 
@@ -28030,7 +28114,7 @@ title: "Bore",
                 const cfg = getSortConfig(normalizedOption);
                 return `<button class="sort-option${cfg.advanced ? ' advanced' : ''}${normalizedOption === normalizedType ? ' active' : ''}" type="button" data-sort-option data-sort-scope="${escA(scope)}" data-sort-type="${escA(normalizedOption)}"><span class="sort-option-icon">${uiIcon(cfg.icon)}</span><span>${escH(cfg.label)}</span><span class="sort-option-check">${uiIcon('check')}</span></button>`;
             }).join('');
-            return `<div class="sort-control-row${leadingAction ? ' has-liked-download' : ''}">${leadingAction}<button class="sort-trigger" type="button" data-sort-trigger="${escA(scope)}" aria-haspopup="dialog" aria-expanded="false"><span class="sort-pill-icon" data-sort-current-icon="${escA(scope)}">${uiIcon(getSortIcon(normalizedType))}</span><span class="sort-trigger-text">Sort: <span data-sort-label="${escA(scope)}">${escH(getSortLabel(normalizedType))}</span></span><span class="sort-chevron">${uiIcon('chevron-down')}</span></button></div><div class="sort-sheet" id="${escA(sheetId)}" data-sort-sheet="${escA(scope)}"><div class="sort-sheet-card"><div class="sort-sheet-title">${uiIcon('arrow-up-down')}<span>${escH(title)}</span></div>${optionHTML}<button class="sort-close" type="button" data-sort-close="${escA(scope)}">Close</button></div></div>`;
+            return `<div class="sort-control-row${leadingAction ? ' has-liked-download' : ''}">${leadingAction}<button class="sort-trigger" type="button" data-sort-trigger="${escA(scope)}" aria-haspopup="dialog" aria-expanded="false"><span class="sort-pill-icon" data-sort-current-icon="${escA(scope)}">${uiIcon(getSortIcon(normalizedType))}</span><span class="sort-trigger-text">Sort: <span data-sort-label="${escA(scope)}">${escH(getSortLabel(normalizedType))}</span></span><span class="sort-chevron">${uiIcon('chevron-down')}</span></button></div><div class="sort-sheet" id="${escA(sheetId)}" data-sort-sheet="${escA(scope)}"><div class="sort-sheet-card"><div class="sort-sheet-title">${uiIcon('arrow-up-down')}<span>${escH(title)}</span></div><div class="sort-options-list">${optionHTML}</div><button class="sort-close" type="button" data-sort-close="${escA(scope)}">Close</button></div></div>`;
         }
 
         function updateSortUI(scope, activeType) {
