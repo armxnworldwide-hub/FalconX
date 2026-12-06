@@ -28618,7 +28618,7 @@ title: "Bore",
         let pageFrozen = false;
         let playbackIntended = false;
         let iosStallRecoveryTimer = null;
-        let audioInterruptionRecoveryTimer = null;
+        let mediaFocusPaused = false;
         let queuePanelOpen = false,
             modalCallback = null,
             currentPlaylistId = null;
@@ -30219,7 +30219,7 @@ title: "Bore",
         }
 
         function ensureAudioPlayback(reason = 'resume') {
-            if (!currentSong || !playbackIntended || pageFrozen) return;
+            if (!currentSong || !playbackIntended || pageFrozen || hasCompetingMediaPlayback()) return;
             if (!audio.paused || audio.ended) return;
             audio.play().then(() => {
                 resumeAudioContext(reason);
@@ -30228,13 +30228,27 @@ title: "Bore",
             });
         }
 
-        function scheduleAudioInterruptionRecovery() {
-            window.clearTimeout(audioInterruptionRecoveryTimer);
-            if (!currentSong || !playbackIntended || audio.ended) return;
-            audioInterruptionRecoveryTimer = window.setTimeout(() => {
-                audioInterruptionRecoveryTimer = null;
-                ensureAudioPlayback('audio-interruption');
-            }, 750);
+        function hasCompetingMediaPlayback() {
+            return Array.from(document.querySelectorAll('audio, video')).some((media) =>
+                media !== audio && media !== audioFade && !media.paused && !media.ended
+            );
+        }
+
+        function handleCompetingMediaPlayback(event) {
+            const media = event.target;
+            if (!(media instanceof HTMLMediaElement) || media === audio || media === audioFade) return;
+
+            if (event.type === 'play' || event.type === 'playing') {
+                if (!currentSong || !playbackIntended) return;
+                mediaFocusPaused = true;
+                if (!audio.paused) audio.pause();
+                return;
+            }
+
+            if (!hasCompetingMediaPlayback() && mediaFocusPaused) {
+                mediaFocusPaused = false;
+                ensureAudioPlayback('media-focus');
+            }
         }
 
         function scheduleIOSStallRecovery(reason = 'stall') {
@@ -33971,8 +33985,11 @@ title: "Bore",
         });
         audio.addEventListener('play',()=>{ 
             window.clearTimeout(iosStallRecoveryTimer);
-            window.clearTimeout(audioInterruptionRecoveryTimer);
-            audioInterruptionRecoveryTimer = null;
+            if (hasCompetingMediaPlayback()) {
+                mediaFocusPaused = true;
+                audio.pause();
+                return;
+            }
             playbackIntended = true;
             setPlayButtonIcons(false);
             if(currentArtistKey) updateArtistPlayingState(false);
@@ -33992,7 +34009,6 @@ title: "Bore",
         audio.addEventListener('pause',()=>{ 
             setTimelinePlaybackEffect(false);
             setPlayButtonIcons(true);
-            scheduleAudioInterruptionRecovery();
             if (!crossfadeTransitionActive) {
                 if (crossfadeTimer) {
                     clearTimeout(crossfadeTimer);
@@ -34013,6 +34029,9 @@ title: "Bore",
             savePlaybackMemory();
             updateNowPlayingIndicator();
             updateMediaSessionPlaybackState();
+        });
+        ['play', 'playing', 'pause', 'ended', 'emptied'].forEach((eventName) => {
+            document.addEventListener(eventName, handleCompetingMediaPlayback, true);
         });
         audio.addEventListener('playing', () => {
             window.clearTimeout(iosStallRecoveryTimer);
