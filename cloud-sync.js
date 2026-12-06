@@ -31,6 +31,7 @@ const firebaseConfig = {
     let pending = createEmptyPending();
     const migrationPromises = new Map();
     let lastErrorKey = '';
+    let lastSyncError = '';
     let lastErrorToastAt = 0;
     let lastSyncedAt = 0;
     let favoritesFlushRunning = false;
@@ -266,6 +267,7 @@ const firebaseConfig = {
         const badge = document.getElementById('syncBadge');
         if (!dot || !label || !badge) return;
         dot.className = `sync-dot${state === 'synced' ? ' synced' : state === 'syncing' ? ' syncing' : state === 'error' ? ' error' : ''}`;
+        badge.classList.toggle('sync-pill--synced', state === 'synced');
         if (state === 'synced') {
             const at = lastSyncedAt || Date.now();
             label.textContent = `Synced · ${new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
@@ -273,7 +275,7 @@ const firebaseConfig = {
             badge.setAttribute('aria-label', badge.title);
         } else if (state === 'syncing') {
             label.textContent = 'Syncing…';
-            badge.title = 'Syncing your FalconX library';
+            badge.title = detail || 'Syncing your FalconX library';
             badge.setAttribute('aria-label', badge.title);
         } else if (state === 'error') {
             label.textContent = 'Sync issue';
@@ -301,12 +303,14 @@ const firebaseConfig = {
         const code = safeString(error?.code, 'unknown');
         console.error(`FalconX cloud sync failed while attempting to ${operation}:`, error);
         if (!navigator.onLine || code.includes('unavailable') || code.includes('network')) {
+            lastSyncError = '';
             updateSyncStatus('offline', 'Offline. Changes are saved on this device and will sync when internet returns.');
             return;
         }
         const message = code === 'permission-denied'
-            ? 'Cloud sync is blocked by Firestore permissions. Deploy the FalconX Firestore rules to enable account sync.'
-            : 'Cloud sync failed. Your changes are saved on this device and will retry.';
+            ? 'Firestore denied cloud sync. Confirm the rules are published to this project and allow your signed-in account.'
+            : `Cloud sync failed (${code}). Your changes are saved on this device and will retry.`;
+        lastSyncError = message;
         updateSyncStatus('error', message);
         const now = Date.now();
         if (now - lastErrorToastAt > 8000 && typeof window.showToast === 'function') {
@@ -344,10 +348,20 @@ const firebaseConfig = {
             updateSyncStatus('offline', 'Offline. Changes are saved on this device and will sync when internet returns.');
             return;
         }
-        if (hasPendingChanges() || !collectionNames.every((name) => serverReady[name])) {
-            updateSyncStatus('syncing');
+        if (lastSyncError) {
+            updateSyncStatus('error', lastSyncError);
             return;
         }
+        const waitingForServer = collectionNames.filter((name) => !serverReady[name]);
+        const pending = hasPendingChanges();
+        if (pending || waitingForServer.length) {
+            const details = [];
+            if (waitingForServer.length) details.push(`Waiting for Firestore: ${waitingForServer.join(', ')}`);
+            if (pending) details.push('Uploading saved changes');
+            updateSyncStatus('syncing', details.join('; '));
+            return;
+        }
+        lastSyncError = '';
         markSynced();
     }
 
@@ -501,8 +515,7 @@ const firebaseConfig = {
     function observeWrite(promise, operation) {
         promise.then(() => {
             lastErrorKey = '';
-            if (!hasPendingChanges() && collectionNames.every((name) => serverReady[name])) markSynced();
-            else updateOverallStatus();
+            updateOverallStatus();
         }).catch((error) => reportSyncError(error, operation));
     }
 
@@ -794,7 +807,7 @@ const firebaseConfig = {
             readLocalUser(uid);
             applyLibraryState();
             applyRemoteSettings();
-            markSynced();
+            updateOverallStatus();
         })().catch((error) => {
             reportSyncError(error, 'migrate existing library data');
         }).finally(() => {
@@ -1221,6 +1234,8 @@ const firebaseConfig = {
             if (previousUid || localStorage.getItem(ownerStorageKey)) clearPrivateLibrary();
             localStorage.removeItem(ownerStorageKey);
             setAccountUi(null);
+            lastErrorKey = '';
+            lastSyncError = '';
             updateSyncStatus(
                 navigator.onLine ? 'not-signed-in' : 'offline',
                 navigator.onLine ? 'Sign in to sync your library across devices' : 'Offline. Sign in to sync when internet returns.'
@@ -1233,6 +1248,8 @@ const firebaseConfig = {
         authLocalBaseline = captureLegacyLocalData();
         migrationCandidate = ownerUid && ownerUid !== user.uid ? null : getLegacyCandidate(user.uid);
         activeUid = user.uid;
+        lastErrorKey = '';
+        lastSyncError = '';
         localStorage.setItem(ownerStorageKey, user.uid);
         pending = readPending(user.uid);
         lastSyncedAt = Number(localStorage.getItem(`${lastSyncStoragePrefix}${user.uid}`)) || 0;
@@ -1284,12 +1301,23 @@ const firebaseConfig = {
         void flushAllPending();
     };
 
-    window.addEventListener('offline', () => updateSyncStatus('offline', 'Offline. Changes are saved on this device and will sync when internet returns.'));
+    window.addEventListener('offline', () => {
+        Object.keys(serverReady).forEach((key) => { serverReady[key] = false; });
+        updateSyncStatus('offline', 'Offline. Changes are saved on this device and will sync when internet returns.');
+    });
     window.addEventListener('online', () => {
         if (!activeUid) return;
-        updateSyncStatus('syncing');
-        void migrateLegacyData(activeUid, authGeneration);
-        void flushAllPending();
+        const uid = activeUid;
+        const generation = authGeneration;
+        updateOverallStatus();
+        void Promise.all([
+            migrateLegacyData(uid, generation),
+            flushAllPending()
+        ]).then(() => {
+            updateOverallStatus();
+        }).catch((error) => {
+            reportSyncError(error, 'resume cloud sync');
+        });
     });
 
     const [appModule, authModule, firestoreModule] = await Promise.all([
