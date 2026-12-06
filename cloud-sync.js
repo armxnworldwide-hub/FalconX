@@ -334,7 +334,10 @@ const firebaseConfig = {
 
     function updateOverallStatus() {
         if (!activeUid) {
-            updateSyncStatus('offline');
+            updateSyncStatus(
+                navigator.onLine ? 'not-signed-in' : 'offline',
+                navigator.onLine ? 'Sign in to sync your library across devices' : 'Offline. Sign in to sync when internet returns.'
+            );
             return;
         }
         if (!navigator.onLine) {
@@ -1218,7 +1221,10 @@ const firebaseConfig = {
             if (previousUid || localStorage.getItem(ownerStorageKey)) clearPrivateLibrary();
             localStorage.removeItem(ownerStorageKey);
             setAccountUi(null);
-            updateSyncStatus('offline', 'Sign in to sync your library across devices');
+            updateSyncStatus(
+                navigator.onLine ? 'not-signed-in' : 'offline',
+                navigator.onLine ? 'Sign in to sync your library across devices' : 'Offline. Sign in to sync when internet returns.'
+            );
             return;
         }
 
