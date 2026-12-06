@@ -23881,6 +23881,16 @@
             }
         }
 
+        @media (max-width: 768px) {
+            .fx-home-v2 .hx-station-panel {
+                display: none;
+            }
+
+            .fx-home-v2 .hx-rec-section {
+                display: none;
+            }
+        }
+
     </style>
 </head>
 
@@ -26801,7 +26811,7 @@ title: "Bore",
                         <div class="hx-station-grid">${stationSongs.map((song, i) => `<button class="hx-station-card" onclick="${playClick(song)}"><img src="${deps.escH(song.poster)}" onerror="this.style.background='var(--surface3)'" loading="lazy"><span>${['After Dark', 'Gold Room', 'Focus Drive', 'Deep Cut'][i] || 'Prime Mix'}</span><em>${deps.escH(song.artistName || 'FalconX')}</em></button>`).join('') || '<div class="home-empty-note">No stations yet.</div>'}</div>
                     </div>
                 </section>
-                <section class="home-section">
+                <section class="home-section hx-rec-section">
                     <div class="home-section-headline"><div><div class="home-section-kicker">${deps.uiIcon('gem')}<span>Curated</span></div><div class="home-section-title">Recommended For You</div></div><div class="home-section-meta">${likedPool.length ? 'Personalized' : 'Fresh Picks'}</div></div>
                     <div class="hx-rec-grid home-rail">
                         ${recListSongs.map((song, i) => recCardHTML(song, i)).join('') || '<div class="home-empty-note">No recommendations yet.</div>'}
