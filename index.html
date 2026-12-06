@@ -28622,6 +28622,7 @@ title: "Bore",
         let pageFrozen = false;
         let playbackIntended = false;
         let iosStallRecoveryTimer = null;
+        const playbackResumeTimers = new Set();
         let mediaFocusPaused = false;
         let queuePanelOpen = false,
             modalCallback = null,
@@ -30229,6 +30230,23 @@ title: "Bore",
                 resumeAudioContext(reason);
             }).catch(() => {
                 // The next visibility/focus event will retry without overriding user pause intent.
+            });
+        }
+
+        function clearPlaybackResumeRetries() {
+            playbackResumeTimers.forEach((timer) => window.clearTimeout(timer));
+            playbackResumeTimers.clear();
+        }
+
+        function schedulePlaybackResume(reason, retryImmediately = true) {
+            clearPlaybackResumeRetries();
+            if (retryImmediately) ensureAudioPlayback(reason);
+            [500, 1500, 3000].forEach((delay) => {
+                const timer = window.setTimeout(() => {
+                    playbackResumeTimers.delete(timer);
+                    if (!document.hidden) ensureAudioPlayback(`${reason}-retry`);
+                }, delay);
+                playbackResumeTimers.add(timer);
             });
         }
 
@@ -33989,6 +34007,7 @@ title: "Bore",
         });
         audio.addEventListener('play',()=>{ 
             window.clearTimeout(iosStallRecoveryTimer);
+            clearPlaybackResumeRetries();
             if (hasCompetingMediaPlayback()) {
                 mediaFocusPaused = true;
                 audio.pause();
@@ -34033,6 +34052,9 @@ title: "Bore",
             savePlaybackMemory();
             updateNowPlayingIndicator();
             updateMediaSessionPlaybackState();
+            if (playbackIntended && !mediaFocusPaused && !document.hidden) {
+                schedulePlaybackResume('unexpected-pause', false);
+            }
         });
         ['play', 'playing', 'pause', 'ended', 'emptied'].forEach((eventName) => {
             document.addEventListener(eventName, handleCompetingMediaPlayback, true);
@@ -34074,7 +34096,7 @@ title: "Bore",
         document.addEventListener('visibilitychange', () => {
             if (!document.hidden) pageFrozen = false;
             if (!document.hidden && !audio.paused) resumeAudioContext('visibilitychange');
-            if (!document.hidden) ensureAudioPlayback('visibilitychange');
+            if (!document.hidden) schedulePlaybackResume('visibilitychange');
         });
         window.addEventListener('pagehide', () => {
             pageFrozen = true;
@@ -34082,16 +34104,16 @@ title: "Bore",
         window.addEventListener('pageshow', () => {
             pageFrozen = false;
             if (!audio.paused) resumeAudioContext('pageshow');
-            ensureAudioPlayback('pageshow');
+            schedulePlaybackResume('pageshow');
         });
-        window.addEventListener('focus', () => ensureAudioPlayback('window-focus'));
+        window.addEventListener('focus', () => schedulePlaybackResume('window-focus'));
         document.addEventListener('freeze', () => {
             pageFrozen = true;
         });
         document.addEventListener('resume', () => {
             pageFrozen = false;
             if (!audio.paused) resumeAudioContext('resume');
-            ensureAudioPlayback('resume');
+            schedulePlaybackResume('resume');
         });
 
         if ('mediaSession' in navigator && navigator.mediaSession) {
