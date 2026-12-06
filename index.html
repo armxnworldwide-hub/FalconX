@@ -23896,6 +23896,47 @@
             font-size: .72rem;
         }
 
+        @media (min-width: 769px) {
+            .sort-sheet {
+                align-items: center;
+                padding: 24px;
+            }
+
+            .sort-sheet-card {
+                display: flex;
+                flex-direction: column;
+                width: min(480px, 100%);
+                max-height: min(62vh, 520px);
+                overflow: hidden;
+                padding: 16px;
+                border-radius: 20px;
+            }
+
+            .sort-sheet-title {
+                flex: 0 0 auto;
+            }
+
+            .sort-options-list {
+                display: flex;
+                flex: 1 1 auto;
+                flex-direction: column;
+                gap: 3px;
+                min-height: 0;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                scrollbar-width: thin;
+            }
+
+            .sort-option {
+                flex: 0 0 auto;
+                min-height: 42px;
+            }
+
+            .sort-close {
+                flex: 0 0 auto;
+            }
+        }
+
         @media (max-width: 768px) {
             .fx-home-v2 .hx-station-panel {
                 display: none;
