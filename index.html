@@ -27011,6 +27011,7 @@ title: "Bore",
                 artistName: currentArtistKey && artistEntryByKey[currentArtistKey] ? artistEntryByKey[currentArtistKey].name : (currentSong.artistName || deps.getPlayerArtistText() || '')
             }) : (recentSongs[0] || songPool[0] || null);
             const trendingSongs = [...songPool].sort((a, b) => (b.plays || 0) - (a.plays || 0) || a.title.localeCompare(b.title)).slice(0, 10);
+            const trendingChartSongs = trendingSongs.slice(0, 4);
             const likedSongs = deps.getLikedSongs();
             const likedPool = songPool.filter((song) => likedSongs.has(song.file));
             const recommendationSeed = likedPool.length ? likedPool : songPool;
@@ -27100,8 +27101,8 @@ title: "Bore",
                 </section>
                 <section class="home-section hx-grid-block">
                     <div class="hx-chart-panel">
-                        <div class="home-section-headline"><div><div class="home-section-kicker">${deps.uiIcon('flame')}<span>Pulse Chart</span></div><div class="home-section-title">Trending Now</div></div><div class="home-section-meta">${trendingSongs.length} Tracks</div></div>
-                        <div class="hx-trend-list">${trendingSongs.map((song, i) => trendCardHTML(song, i)).join('') || '<div class="home-empty-note">No tracks available.</div>'}</div>
+                        <div class="home-section-headline"><div><div class="home-section-kicker">${deps.uiIcon('flame')}<span>Pulse Chart</span></div><div class="home-section-title">Trending Now</div></div><div class="home-section-meta">${trendingChartSongs.length} Tracks</div></div>
+                        <div class="hx-trend-list">${trendingChartSongs.map((song, i) => trendCardHTML(song, i)).join('') || '<div class="home-empty-note">No tracks available.</div>'}</div>
                     </div>
                     <div class="hx-station-panel">
                         <div class="home-section-headline"><div><div class="home-section-kicker">${deps.uiIcon('radio')}<span>Stations</span></div><div class="home-section-title">Instant Mixes</div></div><div class="home-section-meta">FalconX</div></div>
