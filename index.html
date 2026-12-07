@@ -30988,6 +30988,7 @@ title: "Bore",
                 <button class="desktop-profile-menu-item" role="menuitem" onclick="closeDropdown();openAppearance()"><i data-lucide="palette" aria-hidden="true"></i><span>Appearance</span></button>
                 <button class="desktop-profile-menu-item" role="menuitem" data-install-app onclick="installFalconXApp()"><i data-lucide="monitor-down" aria-hidden="true"></i><span>Install FalconX App</span></button>
                 <div class="desktop-profile-divider"></div>
+                <button class="desktop-profile-menu-item" role="menuitem" onclick="closeDropdown();switchGoogleAccount()"><i data-lucide="users" aria-hidden="true"></i><span>Switch Google account</span></button>
                 <button class="desktop-profile-menu-item danger" role="menuitem" onclick="closeDropdown();signOut()"><i data-lucide="log-out" aria-hidden="true"></i><span>Sign Out</span></button>
             `;
             document.body.appendChild(dd);
@@ -35278,9 +35279,8 @@ title: "Bore",
 
    
         window.showMobileUserMenu = () => {
-            // Show simple options: signed in as X + sign out
             const name = document.getElementById('userDisplayNameMain')?.textContent || 'User';
-            if(confirm(`Signed in as ${name}\n\nSign out?`)) signOut();
+            if (confirm(`Signed in as ${name}\n\nSwitch to another Google account?`)) switchGoogleAccount();
         };
 
         /* -- Audio Engine -- */

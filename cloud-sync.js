@@ -1295,6 +1295,16 @@ const firebaseConfig = {
         }
     };
 
+    window.switchGoogleAccount = async () => {
+        try {
+            if (auth.currentUser) await fbSignOut(auth);
+        } catch (error) {
+            reportSyncError(error, 'sign out before switching accounts');
+            return;
+        }
+        await window.signInWithGoogle();
+    };
+
     window.signOut = async () => {
         try {
             await fbSignOut(auth);
