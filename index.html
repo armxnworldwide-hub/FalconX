@@ -29185,6 +29185,7 @@ title: "Bore",
             likedSongs = new Set(),
             playlists = {};
         let sharedPlaylistPreview = null,
+            sharedSongPreview = null,
             playlistShareQrLoadPromise = null,
             playlistShareUrl = '',
             playlistShareReturnFocus = null;
@@ -30124,6 +30125,23 @@ title: "Bore",
             return url.href;
         }
 
+        function createSongShareUrl(song) {
+            if (window.location.protocol === 'file:') {
+                throw new Error('Open FalconX from its hosted link before sharing a song.');
+            }
+            if (typeof song?.file !== 'string' || !song.file || song.file.length > 512) {
+                throw new Error('This song cannot be shared.');
+            }
+            const payload = JSON.stringify({ v: 1, f: song.file });
+            const bytes = new TextEncoder().encode(payload);
+            let binary = '';
+            for (const byte of bytes) binary += String.fromCharCode(byte);
+            const encoded = btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+            const url = new URL(window.location.pathname, window.location.origin);
+            url.hash = `shareSong=${encoded}`;
+            return url.href;
+        }
+
         function setPlaylistShareStatus(message, isError = false) {
             const status = document.getElementById('playlistShareStatus');
             if (!status) return;
@@ -30280,7 +30298,40 @@ title: "Bore",
         }
 
         function openSharedPlaylistFromUrl() {
-            const encoded = new URLSearchParams(window.location.hash.slice(1)).get('sharePlaylist');
+            const params = new URLSearchParams(window.location.hash.slice(1));
+            const sharedSongEncoded = params.get('shareSong');
+            if (sharedSongEncoded) {
+                const wasShowingSharedContent = !!document.querySelector('#sharedSongPreview, #sharedPlaylistPreview');
+                sharedPlaylistPreview = null;
+                sharedSongPreview = null;
+                try {
+                    if (sharedSongEncoded.length > 1800) throw new Error('Song link is too large.');
+                    const base64 = sharedSongEncoded.replace(/-/g, '+').replace(/_/g, '/');
+                    const padded = base64 + '='.repeat((4 - base64.length % 4) % 4);
+                    const binary = atob(padded);
+                    const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+                    const payload = JSON.parse(new TextDecoder().decode(bytes));
+                    if (payload?.v !== 1 || typeof payload.f !== 'string' || !payload.f || payload.f.length > 512) {
+                        throw new Error('Song link format is not supported.');
+                    }
+                    const song = buildLibrarySongPool().find((entry) => getSongFileKey(entry) === getSongFileKey({ file: payload.f }));
+                    if (!song) throw new Error('This song is not available in FalconX.');
+                    sharedSongPreview = { ...song };
+                    renderSharedSongPreview();
+                    void playSharedSong();
+                } catch (error) {
+                    console.warn('Unable to open shared song link:', error);
+                    if (wasShowingSharedContent) loadArtists();
+                    showToast(error.message || 'This song link is invalid');
+                }
+                return;
+            }
+            if (sharedSongPreview) {
+                const wasShowingPreview = !!document.getElementById('sharedSongPreview');
+                sharedSongPreview = null;
+                if (wasShowingPreview) loadArtists();
+            }
+            const encoded = params.get('sharePlaylist');
             if (!encoded) {
                 if (sharedPlaylistPreview) {
                     const wasShowingPreview = !!document.getElementById('sharedPlaylistPreview');
@@ -30329,6 +30380,68 @@ title: "Bore",
         }
 
         window.addEventListener('hashchange', openSharedPlaylistFromUrl);
+
+        function renderSharedSongPreview() {
+            if (!sharedSongPreview) return;
+            currentPlaylistId = null;
+            currentPlaylistViewSongs = [];
+            setNavActive('navPlaylists');
+            setMobileBack(true);
+            const song = sharedSongPreview;
+            const artistName = song.artistName || song.artist || 'Unknown artist';
+            const mainArea = document.getElementById('mainArea');
+            mainArea.innerHTML = `
+                <section class="playlist-detail-page shared-playlist-page" id="sharedSongPreview">
+                    <div class="playlist-detail-nav">
+                        <button class="playlist-detail-back" type="button" onclick="leaveSharedSongPreview()">${uiIcon('arrow-left')}<span>Home</span></button>
+                        <span class="playlist-detail-breadcrumb">SHARED <span aria-hidden="true">/</span> SONG</span>
+                    </div>
+                    <header class="playlist-detail-hero">
+                        <div class="playlist-detail-ambient"></div>
+                        ${playlistArtworkHTML([song], 'playlist-detail-cover')}
+                        <div class="playlist-detail-copy">
+                            <span class="playlist-detail-eyebrow">${uiIcon('share-2')} SHARED SONG</span>
+                            <h1>${songTitleHTML(song)}</h1>
+                            <div class="playlist-detail-stats"><span>${escH(artistName)}</span><span aria-hidden="true">·</span><span>Shared from FalconX</span></div>
+                        </div>
+                        <div class="playlist-detail-actions">
+                            <button class="playlist-detail-play" type="button" onclick="playSharedSong()">${uiIcon('play')}<span>Play song</span></button>
+                        </div>
+                    </header>
+                    <section class="playlist-detail-tracks">
+                        <div class="shared-playlist-track-list">
+                            <button class="shared-playlist-track" type="button" onclick="playSharedSong()">
+                                <span>01</span>
+                                <img src="${escH(song.poster || '')}" alt="" onerror="this.style.background='var(--surface3)'">
+                                <span class="shared-playlist-track-copy"><strong>${songTitleHTML(song)}</strong><small>${escH(artistName)}</small></span>
+                                ${uiIcon('play')}
+                            </button>
+                        </div>
+                        <p class="home-empty-note">If your browser blocks autoplay, tap Play song.</p>
+                    </section>
+                </section>`;
+            renderLucideIcons(mainArea);
+        }
+
+        function playSharedSong() {
+            if (!sharedSongPreview) return;
+            currentSongs = [{ ...sharedSongPreview }];
+            currentArtistKey = null;
+            currentIndex = 0;
+            return playSong(0, true);
+        }
+
+        function leaveSharedSongPreview() {
+            sharedSongPreview = null;
+            const url = new URL(window.location.href);
+            url.hash = '';
+            try {
+                window.history.replaceState(null, '', url.href);
+            } catch (error) {
+                console.warn('Unable to clear the shared song URL fragment:', error);
+            }
+            loadArtists();
+        }
 
         function renderSharedPlaylistPreview() {
             if (!sharedPlaylistPreview) return;
@@ -30414,6 +30527,8 @@ title: "Bore",
         window.copyPlaylistShareLink = copyPlaylistShareLink;
         window.sharePlaylistLink = sharePlaylistLink;
         window.playSharedPlaylist = playSharedPlaylist;
+        window.playSharedSong = playSharedSong;
+        window.leaveSharedSongPreview = leaveSharedSongPreview;
         window.saveSharedPlaylist = saveSharedPlaylist;
 
         function playlistSongRowHTML(plId,song,i) {
@@ -30688,20 +30803,46 @@ title: "Bore",
                 closeDropdown();
                 try {
                     const shareText = `${song.title || 'Song'}${song.artistName ? ` — ${song.artistName}` : ''}`;
+                    const shareUrl = createSongShareUrl(song);
                     if (navigator.share) {
                         await navigator.share({
                             title: song.title || 'Song',
                             text: shareText,
-                            url: window.location.href
+                            url: shareUrl
                         });
-                    } else if (navigator.clipboard?.writeText) {
-                        await navigator.clipboard.writeText(shareText);
-                        showToast('Shared details copied');
                     } else {
-                        showToast('Sharing not available');
+                        let copied = false;
+                        if (navigator.clipboard?.writeText) {
+                            try {
+                                await navigator.clipboard.writeText(shareUrl);
+                                copied = true;
+                            } catch (error) {
+                                console.warn('Clipboard API could not copy the song link:', error);
+                            }
+                        }
+                        if (!copied) {
+                            const input = document.createElement('textarea');
+                            input.value = shareUrl;
+                            input.setAttribute('readonly', '');
+                            input.style.position = 'fixed';
+                            input.style.opacity = '0';
+                            document.body.appendChild(input);
+                            try {
+                                input.select();
+                                copied = document.execCommand('copy');
+                            } finally {
+                                input.remove();
+                            }
+                        }
+                        showToast(copied ? 'Song link copied' : 'Could not copy song link');
                     }
                 } catch (e) {
-                    showToast('Share cancelled');
+                    if (e?.name === 'AbortError') {
+                        showToast('Share cancelled');
+                    } else {
+                        console.error('Unable to share song link:', e);
+                        showToast(e.message || 'Unable to share this song');
+                    }
                 }
             });
             menu.querySelector('[data-action="details"]').addEventListener('click', (event) => {
@@ -31895,7 +32036,7 @@ title: "Bore",
                     scheduleCrossfadeAuto('fade-in-complete');
                 };
                 crossfadeInTimer = crossfadeEngineReady ? rampCrossfadeGain(crossfadeMainGain, 0, 1, fadeMs, finishFadeIn) : animateAudioVolume(audio, 0, targetVol, fadeMs, finishFadeIn);
-            }).catch(() => {
+            }).catch((error) => {
                 if (requestId !== playbackRequestId) return;
                 audio.volume = targetVol;
                 setCrossfadeGain(crossfadeMainGain, 1);
@@ -31914,7 +32055,7 @@ title: "Bore",
                 setPlayButtonIcons(true);
                 setFullPlayerPlaybackState(false);
                 updateNowPlayingIndicator();
-                showToast('Unable to play this song');
+                showToast(error?.name === 'NotAllowedError' ? 'Tap Play to start this song' : 'Unable to play this song');
             });
             setPlayButtonIcons(false);
             document.getElementById('fsPoster').src = song.poster;
