@@ -24300,7 +24300,8 @@
         }
 
         .playlist-share-copy,
-        .playlist-share-native {
+        .playlist-share-native,
+        .playlist-share-download {
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -24318,9 +24319,19 @@
         }
 
         .playlist-share-copy .lucide,
-        .playlist-share-native .lucide {
+        .playlist-share-native .lucide,
+        .playlist-share-download .lucide {
             width: 16px;
             height: 16px;
+        }
+
+        .playlist-share-download {
+            margin: 4px auto 8px;
+        }
+
+        .playlist-share-download:disabled {
+            opacity: .45;
+            cursor: not-allowed;
         }
 
         .playlist-share-native {
@@ -24901,6 +24912,7 @@
             </header>
             <div class="playlist-share-qr" id="playlistShareQr" role="img" aria-label="QR code for share link"></div>
             <p class="playlist-share-status" id="playlistShareStatus" role="status" aria-live="polite"></p>
+            <button class="playlist-share-download" id="playlistShareDownload" type="button" onclick="downloadShareQrCode()" disabled><i data-lucide="download" aria-hidden="true"></i><span>Download QR</span></button>
             <label class="playlist-share-link-label" for="playlistShareLink">Shareable link</label>
             <div class="playlist-share-link-row">
                 <input class="playlist-share-link" id="playlistShareLink" type="text" readonly>
@@ -30179,6 +30191,8 @@ title: "Bore",
             const qrContainer = document.getElementById('playlistShareQr');
             if (!qrContainer) return;
             qrContainer.replaceChildren();
+            const downloadButton = document.getElementById('playlistShareDownload');
+            if (downloadButton) downloadButton.disabled = true;
             if (new TextEncoder().encode(url).length > PLAYLIST_SHARE_QR_MAX_BYTES) {
                 setPlaylistShareStatus(`This ${shareType} link is too long for a QR code. Copy the link instead.`);
                 return;
@@ -30197,11 +30211,43 @@ title: "Bore",
                 });
                 const qrImage = qrContainer.querySelector('img');
                 if (qrImage) qrImage.alt = `Scan to open this ${shareType}`;
+                if (downloadButton) downloadButton.disabled = false;
                 setPlaylistShareStatus(`Scan this code to open the ${shareType}.`);
             } catch (error) {
                 console.error('Unable to generate share QR code:', error);
                 setPlaylistShareStatus('QR could not load. The share link is still available below.', true);
             }
+        }
+
+        function downloadShareQrCode() {
+            const qrContainer = document.getElementById('playlistShareQr');
+            const canvas = qrContainer?.querySelector('canvas');
+            const image = qrContainer?.querySelector('img');
+            let dataUrl = '';
+            try {
+                dataUrl = canvas?.toDataURL('image/png') || image?.src || '';
+            } catch (error) {
+                console.error('Unable to prepare the share QR image:', error);
+                setPlaylistShareStatus('QR could not be downloaded. Try sharing the link instead.', true);
+                return;
+            }
+            if (!dataUrl.startsWith('data:image/png')) {
+                setPlaylistShareStatus('QR is not ready to download. Try again in a moment.', true);
+                return;
+            }
+            const name = (document.getElementById('playlistShareName')?.textContent || 'share')
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-|-$/g, '')
+                .slice(0, 60) || 'share';
+            const link = document.createElement('a');
+            link.href = dataUrl;
+            link.download = `falconx-${playlistShareType}-${name}-qr.png`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setPlaylistShareStatus(`${playlistShareType === 'song' ? 'Song' : 'Playlist'} QR downloaded.`);
+            showToast('QR code downloaded');
         }
 
         function showShareDialog({ url, name, type }) {
@@ -30215,6 +30261,7 @@ title: "Bore",
                 : 'Anyone with this link can view and play the playlist.';
             document.getElementById('playlistShareLink').value = url;
             document.getElementById('playlistShareQr').replaceChildren();
+            document.getElementById('playlistShareDownload').disabled = true;
             setPlaylistShareStatus('');
             document.getElementById('playlistShareOverlay').style.display = 'flex';
             document.getElementById('playlistShareDialog')?.focus();
@@ -30553,6 +30600,7 @@ title: "Bore",
 
         window.openPlaylistShareDialog = openPlaylistShareDialog;
         window.openSongShareDialog = openSongShareDialog;
+        window.downloadShareQrCode = downloadShareQrCode;
         window.closePlaylistShareDialog = closePlaylistShareDialog;
         window.closePlaylistShareOnOverlay = closePlaylistShareOnOverlay;
         window.copyPlaylistShareLink = copyPlaylistShareLink;
