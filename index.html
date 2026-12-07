@@ -24899,7 +24899,7 @@
                 </div>
                 <button class="playlist-share-close" type="button" onclick="closePlaylistShareDialog()" aria-label="Close share dialog"><i data-lucide="x" aria-hidden="true"></i></button>
             </header>
-            <div class="playlist-share-qr" id="playlistShareQr" role="img" aria-label="QR code for playlist link"></div>
+            <div class="playlist-share-qr" id="playlistShareQr" role="img" aria-label="QR code for share link"></div>
             <p class="playlist-share-status" id="playlistShareStatus" role="status" aria-live="polite"></p>
             <label class="playlist-share-link-label" for="playlistShareLink">Shareable link</label>
             <div class="playlist-share-link-row">
@@ -24907,7 +24907,7 @@
                 <button class="playlist-share-copy" type="button" onclick="copyPlaylistShareLink()"><i data-lucide="copy" aria-hidden="true"></i><span>Copy</span></button>
             </div>
             <button class="playlist-share-native" type="button" onclick="sharePlaylistLink()"><i data-lucide="share-2" aria-hidden="true"></i><span>Share link</span></button>
-            <p class="playlist-share-note">Anyone with this link can view and play the playlist.</p>
+            <p class="playlist-share-note" id="playlistShareNote">Anyone with this link can view and play the playlist.</p>
         </section>
     </div>
 
@@ -29188,6 +29188,7 @@ title: "Bore",
             sharedSongPreview = null,
             playlistShareQrLoadPromise = null,
             playlistShareUrl = '',
+            playlistShareType = 'playlist',
             playlistShareReturnFocus = null;
         let likedSongMeta = {};
         let shuffleHistory = [],
@@ -30174,12 +30175,12 @@ title: "Bore",
             return playlistShareQrLoadPromise;
         }
 
-        async function renderPlaylistQrCode(url, requestId) {
+        async function renderPlaylistQrCode(url, requestId, shareType = 'playlist') {
             const qrContainer = document.getElementById('playlistShareQr');
             if (!qrContainer) return;
             qrContainer.replaceChildren();
             if (new TextEncoder().encode(url).length > PLAYLIST_SHARE_QR_MAX_BYTES) {
-                setPlaylistShareStatus('This playlist link is too long for a QR code. Copy the link instead.');
+                setPlaylistShareStatus(`This ${shareType} link is too long for a QR code. Copy the link instead.`);
                 return;
             }
             setPlaylistShareStatus('Preparing QR code…');
@@ -30195,12 +30196,31 @@ title: "Bore",
                     correctLevel: QRCodeLibrary.CorrectLevel.M
                 });
                 const qrImage = qrContainer.querySelector('img');
-                if (qrImage) qrImage.alt = 'Scan to open this playlist';
-                setPlaylistShareStatus('Scan this code to open the playlist.');
+                if (qrImage) qrImage.alt = `Scan to open this ${shareType}`;
+                setPlaylistShareStatus(`Scan this code to open the ${shareType}.`);
             } catch (error) {
-                console.error('Unable to generate playlist QR code:', error);
+                console.error('Unable to generate share QR code:', error);
                 setPlaylistShareStatus('QR could not load. The share link is still available below.', true);
             }
+        }
+
+        function showShareDialog({ url, name, type }) {
+            playlistShareUrl = url;
+            playlistShareType = type;
+            playlistShareReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+            document.getElementById('playlistShareTitle').textContent = `Share ${type}`;
+            document.getElementById('playlistShareName').textContent = name;
+            document.getElementById('playlistShareNote').textContent = type === 'song'
+                ? 'Anyone with this link can open and play this song.'
+                : 'Anyone with this link can view and play the playlist.';
+            document.getElementById('playlistShareLink').value = url;
+            document.getElementById('playlistShareQr').replaceChildren();
+            setPlaylistShareStatus('');
+            document.getElementById('playlistShareOverlay').style.display = 'flex';
+            document.getElementById('playlistShareDialog')?.focus();
+            playlistShareQrRequest += 1;
+            void renderPlaylistQrCode(url, playlistShareQrRequest, type);
+            renderLucideIcons(document.getElementById('playlistShareOverlay'));
         }
 
         function openPlaylistShareDialog(id) {
@@ -30218,17 +30238,27 @@ title: "Bore",
                 return;
             }
 
-            playlistShareUrl = url;
-            playlistShareReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-            document.getElementById('playlistShareName').textContent = playlist.name || 'Untitled playlist';
-            document.getElementById('playlistShareLink').value = url;
-            document.getElementById('playlistShareQr').replaceChildren();
-            setPlaylistShareStatus('');
-            document.getElementById('playlistShareOverlay').style.display = 'flex';
-            document.getElementById('playlistShareDialog')?.focus();
-            playlistShareQrRequest += 1;
-            void renderPlaylistQrCode(url, playlistShareQrRequest);
-            renderLucideIcons(document.getElementById('playlistShareOverlay'));
+            showShareDialog({
+                url,
+                name: playlist.name || 'Untitled playlist',
+                type: 'playlist'
+            });
+        }
+
+        function openSongShareDialog(song) {
+            let url;
+            try {
+                url = createSongShareUrl(song);
+            } catch (error) {
+                console.warn('Unable to create song share link:', error);
+                showToast(error.message || 'Unable to create a song link');
+                return;
+            }
+            showShareDialog({
+                url,
+                name: `${song.title || 'Song'}${song.artistName ? ` — ${song.artistName}` : ''}`,
+                type: 'song'
+            });
         }
 
         function closePlaylistShareDialog() {
@@ -30267,8 +30297,8 @@ title: "Bore",
                 }
             }
             if (copied) {
-                setPlaylistShareStatus('Playlist link copied.');
-                showToast('Playlist link copied');
+                setPlaylistShareStatus(`${playlistShareType === 'song' ? 'Song' : 'Playlist'} link copied.`);
+                showToast(`${playlistShareType === 'song' ? 'Song' : 'Playlist'} link copied`);
             } else {
                 setPlaylistShareStatus('Could not copy automatically. Select the link above and copy it.', true);
             }
@@ -30282,8 +30312,8 @@ title: "Bore",
             }
             try {
                 await navigator.share({
-                    title: document.getElementById('playlistShareName').textContent || 'FalconX playlist',
-                    text: 'Open this playlist in FalconX.',
+                    title: document.getElementById('playlistShareName').textContent || `FalconX ${playlistShareType}`,
+                    text: `Open this ${playlistShareType} in FalconX.`,
                     url: playlistShareUrl
                 });
                 setPlaylistShareStatus('Share sheet opened.');
@@ -30522,6 +30552,7 @@ title: "Bore",
         }
 
         window.openPlaylistShareDialog = openPlaylistShareDialog;
+        window.openSongShareDialog = openSongShareDialog;
         window.closePlaylistShareDialog = closePlaylistShareDialog;
         window.closePlaylistShareOnOverlay = closePlaylistShareOnOverlay;
         window.copyPlaylistShareLink = copyPlaylistShareLink;
@@ -30798,52 +30829,10 @@ title: "Bore",
                 await handleDlBtn(tempBtn, song.file);
                 refreshVisibleSongLists();
             });
-            menu.querySelector('[data-action="share"]').addEventListener('click', async (event) => {
+            menu.querySelector('[data-action="share"]').addEventListener('click', (event) => {
                 event.stopPropagation();
                 closeDropdown();
-                try {
-                    const shareText = `${song.title || 'Song'}${song.artistName ? ` — ${song.artistName}` : ''}`;
-                    const shareUrl = createSongShareUrl(song);
-                    if (navigator.share) {
-                        await navigator.share({
-                            title: song.title || 'Song',
-                            text: shareText,
-                            url: shareUrl
-                        });
-                    } else {
-                        let copied = false;
-                        if (navigator.clipboard?.writeText) {
-                            try {
-                                await navigator.clipboard.writeText(shareUrl);
-                                copied = true;
-                            } catch (error) {
-                                console.warn('Clipboard API could not copy the song link:', error);
-                            }
-                        }
-                        if (!copied) {
-                            const input = document.createElement('textarea');
-                            input.value = shareUrl;
-                            input.setAttribute('readonly', '');
-                            input.style.position = 'fixed';
-                            input.style.opacity = '0';
-                            document.body.appendChild(input);
-                            try {
-                                input.select();
-                                copied = document.execCommand('copy');
-                            } finally {
-                                input.remove();
-                            }
-                        }
-                        showToast(copied ? 'Song link copied' : 'Could not copy song link');
-                    }
-                } catch (e) {
-                    if (e?.name === 'AbortError') {
-                        showToast('Share cancelled');
-                    } else {
-                        console.error('Unable to share song link:', e);
-                        showToast(e.message || 'Unable to share this song');
-                    }
-                }
+                openSongShareDialog(song);
             });
             menu.querySelector('[data-action="details"]').addEventListener('click', (event) => {
                 event.stopPropagation();
