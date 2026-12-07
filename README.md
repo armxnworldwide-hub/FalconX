@@ -29,6 +29,13 @@ Notes
 
 - Do not commit your `.env` file — `.gitignore` already ignores it.
 - The frontend is self-contained in `index.html`. Make purely visual changes in CSS where possible to avoid breaking JS behavior.
+- Song share links use static Open Graph pages for rich previews on GitHub Pages. After changing song titles, files, or artwork in the artist catalog, regenerate and commit the pages with:
+
+```bash
+python scripts/generate_share_pages.py
+```
+
+The generator writes pages to `share/songs/` for the production URL `https://armxnworldwide-hub.github.io/FalconX/`.
 - Google account sync stores likes, playlists, and library preferences in Firebase Firestore. In Firebase Console, enable Google sign-in under Authentication and authorize the domain hosting the app. Create the Firestore database for `falconx-f1016`, then authenticate with the Firebase CLI and deploy the checked-in rules from the repository root:
 
 ```bash

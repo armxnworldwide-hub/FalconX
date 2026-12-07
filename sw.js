@@ -1,7 +1,9 @@
-const CACHE_NAME = 'falcon-pwa-v28';
+const CACHE_NAME = 'falcon-pwa-v29';
 const LEGACY_CACHE_NAMES = ['falcon-offline-v3', 'falcon-offline-v2'];
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './sw.js', './images/falconn.jpeg'];
 const MEDIA_RE = /\/(songs|images)\//;
+const APP_ROOT_PATH = new URL('./', self.location.href).pathname;
+const APP_INDEX_PATH = new URL('./index.html', self.location.href).pathname;
 
 async function precacheAppShell() {
   const cache = await caches.open(CACHE_NAME);
@@ -89,8 +91,10 @@ self.addEventListener('fetch', (event) => {
     event.respondWith((async () => {
       try {
         const networkResponse = await fetch(request);
-        const cache = await caches.open(CACHE_NAME);
-        cache.put('./index.html', networkResponse.clone()).catch(() => {});
+        if (url.pathname === APP_ROOT_PATH || url.pathname === APP_INDEX_PATH) {
+          const cache = await caches.open(CACHE_NAME);
+          cache.put('./index.html', networkResponse.clone()).catch(() => {});
+        }
         return networkResponse;
       } catch (error) {
         const cached = await caches.match('./index.html');
