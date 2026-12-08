@@ -34552,13 +34552,17 @@ title: "Bore",
         }
 
         function startVisualizerLoop() {
-            if (visualizerFrame || !fsVisualizerCanvas) return;
+            if (isBackgroundPlayback() || visualizerFrame || !fsVisualizerCanvas) return;
             const canvas = fsVisualizerCanvas;
             const ctx = canvas.getContext('2d');
             if (!ctx) return;
             const meterBars = document.querySelectorAll('.fx-eq-meter span');
 
             const draw = () => {
+                if (isBackgroundPlayback() || !fullPlayerOpen) {
+                    visualizerFrame = 0;
+                    return;
+                }
                 visualizerFrame = requestAnimationFrame(draw);
                 const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
                 const cssW = canvas.clientWidth || 380;
@@ -34571,7 +34575,6 @@ title: "Bore",
                 }
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-                if (!fullPlayerOpen) return;
                 let hasLiveSignal = false;
                 if (visualizerReady && visualizerAnalyser && visualizerFreqData && visualizerWaveData && !audio.paused) {
                     try {
@@ -35168,8 +35171,8 @@ title: "Bore",
             savePlaybackMemory();
             updateNowPlayingIndicator();
             updateMediaSessionPlaybackState();
-            if (playbackIntended && !mediaFocusPaused && !document.hidden) {
-                schedulePlaybackResume('unexpected-pause', false);
+            if (playbackIntended && !mediaFocusPaused) {
+                schedulePlaybackResume('unexpected-pause', document.hidden);
             }
         });
         ['play', 'playing', 'pause', 'ended', 'emptied'].forEach((eventName) => {
@@ -35211,24 +35214,33 @@ title: "Bore",
         window.addEventListener('beforeunload',()=>savePlaybackMemory());
         document.addEventListener('visibilitychange', () => {
             if (!document.hidden) pageFrozen = false;
-            if (!document.hidden && !audio.paused) resumeAudioContext('visibilitychange');
-            if (!document.hidden) schedulePlaybackResume('visibilitychange');
+            if (!audio.paused) resumeAudioContext(document.hidden ? 'background' : 'visibilitychange');
+            if (document.hidden) {
+                stopVisualizerLoop();
+            } else {
+                if (fullPlayerOpen) startVisualizerLoop();
+                schedulePlaybackResume('visibilitychange');
+            }
         });
         window.addEventListener('pagehide', () => {
             pageFrozen = true;
+            stopVisualizerLoop();
         });
         window.addEventListener('pageshow', () => {
             pageFrozen = false;
             if (!audio.paused) resumeAudioContext('pageshow');
+            if (fullPlayerOpen) startVisualizerLoop();
             schedulePlaybackResume('pageshow');
         });
         window.addEventListener('focus', () => schedulePlaybackResume('window-focus'));
         document.addEventListener('freeze', () => {
             pageFrozen = true;
+            stopVisualizerLoop();
         });
         document.addEventListener('resume', () => {
             pageFrozen = false;
             if (!audio.paused) resumeAudioContext('resume');
+            if (fullPlayerOpen) startVisualizerLoop();
             schedulePlaybackResume('resume');
         });
 
