@@ -27467,6 +27467,32 @@ title: "Bore",
             return `<div class="song-row${playing?' playing':''}${unavailable?' unavailable':''}" id="row_${i}" data-file="${deps.escH(song.file)}" aria-disabled="${unavailable}" onclick="playSong(${i},true)"><div class="song-num">${playing?'<div class="eq-bars"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>':i+1}</div><div class="song-row-info">${artwork}<div class="song-row-text"><h4>${deps.songTitleHTML(song)}${unavailable?'<span class="song-unavailable-badge">Coming soon</span>':''}</h4><p>${deps.escH(rowArtist)}</p></div></div><div class="song-actions"><button class="like-btn${liked?' liked':''}" data-like-file="${deps.escH(song.file)}" onclick="event.stopPropagation();toggleLike('${deps.escA(song.file)}',${i})" title="${liked?'Unlike':'Like'}" aria-label="${liked?'Unlike':'Like'} ${deps.escH(song.title || 'song')}">${liked?deps.uiIcon('heart'):deps.uiIcon('heart-off')}</button><button class="dl-btn${downloaded?' downloaded':''}${downloading?' downloading':''}" data-download-file="${deps.escH(song.file)}" onclick="event.stopPropagation();handleDlBtn(this,'${deps.escA(song.file)}')" title="${unavailable?'Coming soon':downloaded?'Remove offline download':downloading?'Download in progress':'Download song'}" aria-label="${unavailable?'Coming soon':downloaded?'Remove offline download':downloading?'Download in progress':'Download'} ${deps.escH(song.title || 'song')}"${unavailable?' disabled':''}>${deps.uiIcon(downloaded?'check':downloading?'loader-circle':'download')}</button><button class="song-more-btn" onclick="event.stopPropagation();showSongRowActionsMenu(event,'${deps.escA(song.file)}',${i})" title="More options">${deps.uiIcon('more-horizontal')}</button></div></div>`;
         }
 
+        function syncCurrentSongArtwork(row, infoSelector, isPlaying) {
+            const info = row.querySelector(infoSelector);
+            if (!info) return;
+            let vinyl = null;
+            let image = null;
+            for (const child of info.children) {
+                if (child.classList.contains('current-song-vinyl')) vinyl = child;
+                if (child.tagName === 'IMG') image = child;
+            }
+            if (isPlaying) {
+                if (vinyl || !image) return;
+                vinyl = document.createElement('span');
+                vinyl.className = 'current-song-vinyl';
+                vinyl.setAttribute('aria-hidden', 'true');
+                const center = document.createElement('span');
+                center.className = 'current-song-vinyl-center';
+                info.insertBefore(vinyl, image);
+                vinyl.append(image, center);
+                return;
+            }
+            if (!vinyl) return;
+            image = vinyl.querySelector('img');
+            if (image) info.insertBefore(image, vinyl);
+            vinyl.remove();
+        }
+
         function updateArtistPlayingState(autoScrollActive = false) {
             if (!getCurrentArtistKey()) return;
             const list = document.getElementById('songsList');
@@ -27477,6 +27503,7 @@ title: "Bore",
                 const song = currentSongs[i];
                 const isPlaying = !!(song && currentSong && currentSong.file === song.file && !deps.isAudioPaused());
                 row.classList.toggle('playing', isPlaying);
+                syncCurrentSongArtwork(row, '.song-row-info', isPlaying);
                 const num = row.querySelector('.song-num');
                 if (!num) return;
                 if (isPlaying) {
@@ -29854,6 +29881,7 @@ title: "Bore",
                 const song = currentPlaylistViewSongs[i];
                 const isPlaying = !!(song && currentSong && currentSong.file === song.file && !audio.paused);
                 row.classList.toggle('playing', isPlaying);
+                syncCurrentSongArtwork(row, '.ps-info', isPlaying);
                 const num = row.querySelector('.ps-num');
                 if (num) {
                     if (isPlaying) {
@@ -33104,6 +33132,7 @@ title: "Bore",
                 const song = window.__likedList[i];
                 const isPlaying = !!(song && currentSong && currentSong.file === song.file && !audio.paused);
                 row.classList.toggle('playing', isPlaying);
+                syncCurrentSongArtwork(row, row.classList.contains('fav-song-row') ? '.fav-song-info' : '.song-row-info', isPlaying);
                 const num = row.querySelector('.fav-song-num, .song-num');
                 if (!num) return;
                 if (isPlaying) {
