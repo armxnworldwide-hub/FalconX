@@ -23012,6 +23012,16 @@
                 padding: 4px;
             }
 
+            .fx-home-v2 .hx-now-list {
+                scroll-snap-type: x proximity;
+            }
+
+            .fx-home-v2 .hx-now-card .home-mini-row {
+                min-width: min(220px, calc(100vw - 48px));
+                flex-basis: min(220px, calc(100vw - 48px));
+                scroll-snap-align: start;
+            }
+
             .fx-home-v2 .home-mini-row img {
                 width: 34px;
                 height: 34px;
