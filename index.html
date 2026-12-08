@@ -30625,9 +30625,6 @@ title: "Bore",
         window.removeSongFromPlaylist = (plId,fileId) => { if(!playlists[plId]||!Array.isArray(playlists[plId].songs))return; const idx=playlists[plId].songs.findIndex(s=>s.file===fileId); if(idx<0)return; playlists[plId].songs.splice(idx,1); savePlaylists(); openPlaylist(plId); showToast('Song removed'); };
         window.togglePlaylistLike = (plId, fileId) => {
             toggleLike(fileId);
-            if (currentPlaylistId === plId && document.getElementById('playlistSongsList')) {
-                renderPlaylistSongs(plId, false);
-            }
         };
 
         function openCreatePlaylistModal() { openModal('Create Playlist','Playlist name…','Create',()=>{ const name=document.getElementById('modalInput').value.trim(); if(!name)return; const id='pl_'+Date.now()+'_'+Math.random().toString(36).slice(2,7); playlists[id]={name,createdAt:Date.now(),songs:[]}; savePlaylists(); showToast(`"${name}" created`); openPlaylist(id); }); }
@@ -30907,7 +30904,6 @@ title: "Bore",
                 event.stopPropagation();
                 closeDropdown();
                 toggleLike(song.file);
-                refreshVisibleSongLists();
             });
             openDropdownEl = menu;
         }
@@ -32857,7 +32853,6 @@ title: "Bore",
                     window.addSongToQueueByFile(fileId, false);
                 } else if (delta <= -88) {
                     toggleLike(fileId);
-                    refreshVisibleSongLists();
                 }
             };
 
@@ -32953,8 +32948,6 @@ title: "Bore",
         window.togglePlayerLike = () => {
             if(!currentSong) return;
             toggleLike(currentSong.file);
-            if (currentPlaylistId && document.getElementById('playlistSongsList')) renderPlaylistSongs(currentPlaylistId, false);
-            if (document.getElementById('favSongsList')) refreshLikedDisplay();
         }
         function updatePlayerLikeBtn(f) {
             const btn = document.getElementById('playerLikeBtn');
@@ -33167,6 +33160,8 @@ title: "Bore",
             const artistCount = new Set(likedBase.map((song) => song.artistKey || song.artistName || song.artist).filter(Boolean)).size;
             const cover = likedBase[0]?.poster || '';
             const mainArea = document.getElementById('mainArea');
+            const preserveScroll = !!mainArea.querySelector('.liked-page');
+            const mainScrollTop = preserveScroll ? mainArea.scrollTop : 0;
             const desktopTopbar = isMobile ? '' : `<div class="main-topbar"><div class="nav-arrows"><button class="nav-arrow-btn" onclick="loadArtists()">${uiIcon('chevron-left')}</button></div><div style="flex:1"><div style="font-size:1.2rem;font-weight:800">Favorites</div><div style="font-size:.72rem;color:var(--text2)">${likedCount} liked songs</div></div><div class="topbar-actions"><button class="topbar-menu-btn" onclick="openMobileDrawer()" title="Menu">${uiIcon('menu')}</button></div></div>`;
             mainArea.innerHTML = `${desktopTopbar}
             <div class="liked-page">
@@ -33217,6 +33212,7 @@ title: "Bore",
                 renderMobileLikedSongList(true);
                 syncFavoritesPlaybackSource();
             }
+            if (preserveScroll) mainArea.scrollTop = mainScrollTop;
         }
 
         window.playLikedSong = (i) => {
@@ -33230,7 +33226,6 @@ title: "Bore",
         };
         window.toggleLikeFav = (fileId) => {
             toggleLike(fileId);
-            refreshLikedDisplay();
         };
         window.toggleFavDownload = async(btn, fileId) => {
             await handleDlBtn(btn, fileId);
@@ -34975,9 +34970,6 @@ title: "Bore",
         window.toggleFullPlayerLike = () => {
             if (!currentSong) return;
             toggleLike(currentSong.file);
-            updateFullPlayerUI();
-            if (currentPlaylistId && document.getElementById('playlistSongsList')) renderPlaylistSongs(currentPlaylistId, false);
-            if (document.getElementById('favSongsList')) refreshLikedDisplay();
         };
 
         function startDragFullPlayer(e) {
