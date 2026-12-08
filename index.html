@@ -35192,6 +35192,9 @@ title: "Bore",
             window.clearTimeout(iosStallRecoveryTimer);
             setTimelinePlaybackEffect(true);
             resumeAudioContext('playing-event');
+            updateMediaSession(currentSong, playerArtist.textContent);
+            updateMediaSessionPlaybackState();
+            updateMediaSessionPosition();
             primeCrossfadeOutgoingAudio();
         });
         audio.addEventListener('waiting', () => setTimelinePlaybackEffect(false));
