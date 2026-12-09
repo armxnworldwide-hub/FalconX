@@ -2258,69 +2258,105 @@
         .lyrics-panel-backdrop {
             position: fixed;
             inset: 0;
-            z-index: 690;
-            background: rgba(0, 0, 0, .42);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-            transition: opacity .28s ease, visibility .28s linear;
+            display: none;
         }
 
         .lyrics-panel-backdrop.open {
-            opacity: 1;
-            visibility: visible;
-            pointer-events: auto;
+            display: none;
         }
 
         .lyrics-panel {
             position: fixed;
-            right: 16px;
-            bottom: calc(var(--player-h) + 12px);
-            width: min(420px, calc(100vw - 32px));
-            height: min(620px, calc(100vh - var(--player-h) - 38px));
+            right: clamp(16px, 2.4vw, 34px);
+            bottom: calc(var(--player-h) + 18px);
+            width: min(390px, calc(100vw - 32px));
+            height: min(540px, calc(100dvh - var(--player-h) - 42px));
             z-index: 700;
-            border: 1px solid rgba(255, 255, 255, .14);
-            border-radius: 18px;
-            background: linear-gradient(180deg, rgba(26, 26, 26, .9), rgba(13, 13, 13, .94));
-            box-shadow: 0 24px 68px rgba(0, 0, 0, .72);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(245, 221, 160, .22);
+            border-radius: 22px;
+            background:
+                radial-gradient(120% 70% at 100% 0%, rgba(215, 183, 101, .12), transparent 58%),
+                linear-gradient(155deg, rgba(30, 25, 16, .985), rgba(11, 10, 8, .99) 72%);
+            box-shadow: 0 28px 80px rgba(0, 0, 0, .62), inset 0 1px 0 rgba(255, 255, 255, .07);
             display: flex;
             flex-direction: column;
             overflow: hidden;
-            transform: translateX(28px);
+            transform: translateY(18px) scale(.985);
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
-            transition: transform .32s cubic-bezier(.2, .82, .2, 1), opacity .28s ease, visibility .28s linear;
+            transition: transform .26s cubic-bezier(.2, .82, .2, 1), opacity .22s ease, visibility .22s linear;
         }
 
         .lyrics-panel.open {
-            transform: translateX(0);
+            transform: translateY(0) scale(1);
             opacity: 1;
             visibility: visible;
             pointer-events: auto;
         }
 
         .lyrics-panel-head {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) auto auto;
+            position: relative;
+            display: flex;
             align-items: center;
-            gap: 10px;
-            padding: 15px 16px 12px;
-            border-bottom: 1px solid rgba(255, 255, 255, .08);
+            justify-content: space-between;
+            gap: 12px;
+            padding: 17px 17px 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, .075);
+        }
+
+        .lyrics-panel-head::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 18px;
+            width: 52px;
+            height: 2px;
+            border-radius: 0 0 3px 3px;
+            background: linear-gradient(90deg, var(--accent), transparent);
+        }
+
+        .lyrics-panel-heading {
+            flex: 1;
+            min-width: 0;
+            display: grid;
+            gap: 8px;
+        }
+
+        .lyrics-panel-kicker {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--accent);
+            font-size: .58rem;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            line-height: 1;
+            text-transform: uppercase;
+        }
+
+        .lyrics-panel-kicker i {
+            width: 13px;
+            height: 13px;
+        }
+
+        .lyrics-panel-live-dot {
+            width: 6px;
+            height: 6px;
+            flex: 0 0 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent-glow);
         }
 
         .lyrics-panel-title {
             min-width: 0;
             display: grid;
-            gap: 3px;
+            gap: 4px;
         }
 
         .lyrics-panel-title strong {
-            font-size: .92rem;
+            font-size: 1rem;
             line-height: 1.2;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -2337,9 +2373,9 @@
 
         .lyrics-follow-btn,
         .lyrics-close-btn {
-            border: 1px solid rgba(255, 255, 255, .12);
-            background: rgba(255, 255, 255, .06);
-            color: var(--text2);
+            border: 1px solid rgba(245, 221, 160, .16);
+            background: rgba(255, 255, 255, .045);
+            color: rgba(255, 255, 255, .72);
             cursor: pointer;
             transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease;
         }
@@ -2349,16 +2385,23 @@
             align-items: center;
             gap: 6px;
             border-radius: 999px;
-            padding: 7px 10px;
+            padding: 8px 11px;
             font-size: .68rem;
             font-weight: 800;
             white-space: nowrap;
         }
 
+        .lyrics-panel-actions {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-shrink: 0;
+        }
+
         .lyrics-close-btn {
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -2373,8 +2416,8 @@
 
         .lyrics-follow-btn.active {
             color: var(--accent);
-            border-color: rgba(200, 245, 66, .32);
-            background: rgba(200, 245, 66, .12);
+            border-color: rgba(245, 221, 160, .3);
+            background: rgba(215, 183, 101, .12);
         }
 
         .lyrics-panel-body {
@@ -2382,7 +2425,7 @@
             min-height: 0;
             overflow-y: auto;
             overflow-x: hidden;
-            padding: 26px 22px;
+            padding: 12px 14px 18px;
             scrollbar-width: none;
             -ms-overflow-style: none;
             overscroll-behavior-y: contain;
@@ -2397,27 +2440,26 @@
         .lyrics-lines {
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 8px;
             min-height: 100%;
-            padding: 34px 0;
+            padding: 12px 0;
         }
 
         .lyrics-line {
             border: 0;
-            background: none;
-            color: rgba(255, 255, 255, .38);
+            border-radius: 13px;
+            background: transparent;
+            color: rgba(255, 255, 255, .62);
             font: inherit;
-            font-size: 1.02rem;
-            font-weight: 800;
-            line-height: 1.42;
+            font-size: .94rem;
+            font-weight: 750;
+            line-height: 1.48;
             text-align: left;
-            padding: 0;
-            opacity: .58;
+            padding: 9px 11px;
+            opacity: .76;
             cursor: default;
-            transform: translate3d(0, 0, 0) scale(.96);
-            transform-origin: left center;
-            transition: color .28s ease, opacity .28s ease, transform .28s cubic-bezier(.2, .72, .2, 1), filter .28s ease;
-            will-change: transform, opacity;
+            transform: none;
+            transition: color .22s ease, opacity .22s ease, background .22s ease, box-shadow .22s ease;
         }
 
         .lyrics-line.clickable {
@@ -2426,19 +2468,19 @@
 
         .lyrics-line.past {
             color: rgba(255, 255, 255, .48);
-            opacity: .44;
+            opacity: .62;
         }
 
         .lyrics-line.future {
-            color: rgba(255, 255, 255, .34);
-            opacity: .52;
+            color: rgba(255, 255, 255, .56);
+            opacity: .72;
         }
 
         .lyrics-line.active {
-            color: #d8ff72;
+            color: #f7e3ae;
             opacity: 1;
-            filter: drop-shadow(0 0 18px rgba(200, 245, 66, .28));
-            transform: translate3d(0, 0, 0) scale(1.08);
+            background: linear-gradient(100deg, rgba(215, 183, 101, .17), rgba(215, 183, 101, .045));
+            box-shadow: inset 2px 0 0 var(--accent), inset 0 0 0 1px rgba(245, 221, 160, .08);
         }
 
         .lyrics-state {
@@ -10061,27 +10103,33 @@
                 grid-column: auto;
             }
             .lyrics-panel {
-                inset: 0;
-                width: 100%;
-                height: 100%;
-                max-height: none;
-                border-radius: 0;
-                border-left: 0;
-                border-right: 0;
-                transform: translateY(32px);
+                left: 50%;
+                right: auto;
+                bottom: calc(var(--mobile-nav-h) + var(--player-h) + var(--safe-bottom) + 10px);
+                width: min(520px, calc(100vw - 20px));
+                height: min(56dvh, 480px);
+                max-height: calc(100dvh - var(--mobile-nav-h) - var(--player-h) - var(--safe-bottom) - 24px);
+                border-radius: 21px;
+                transform: translate(-50%, 18px) scale(.985);
             }
             .lyrics-panel.open {
-                transform: translateY(0);
+                transform: translate(-50%, 0) scale(1);
             }
             .lyrics-panel-head {
-                padding: calc(13px + var(--safe-top)) 14px 11px;
+                gap: 8px;
+                padding: 15px 13px 12px;
             }
             .lyrics-panel-body {
-                padding: 24px 18px calc(var(--player-h) + 34px);
+                padding: 8px 10px 12px;
             }
-            body.lyrics-panel-open {
-                overflow: hidden;
-                touch-action: none;
+            .lyrics-lines {
+                gap: 5px;
+                padding: 8px 0;
+            }
+            .lyrics-line {
+                font-size: .88rem;
+                line-height: 1.45;
+                padding: 8px 10px;
             }
             .eq-slider-grid {
                 grid-template-columns: repeat(7, minmax(30px, 1fr));
@@ -24751,12 +24799,17 @@
     <div class="lyrics-panel-backdrop" id="lyricsPanelBackdrop" onclick="closeLyricsPanel()"></div>
     <aside class="lyrics-panel" id="lyricsPanel" aria-hidden="true" aria-label="Lyrics panel">
         <div class="lyrics-panel-head">
-            <div class="lyrics-panel-title">
-                <strong id="lyricsPanelSong">Lyrics</strong>
-                <span id="lyricsPanelArtist">No song playing</span>
+            <div class="lyrics-panel-heading">
+                <span class="lyrics-panel-kicker"><i data-lucide="music-2" aria-hidden="true"></i><span>Now playing</span><span class="lyrics-panel-live-dot" aria-hidden="true"></span></span>
+                <div class="lyrics-panel-title">
+                    <strong id="lyricsPanelSong">Lyrics</strong>
+                    <span id="lyricsPanelArtist">No song playing</span>
+                </div>
             </div>
-            <button class="lyrics-follow-btn active" id="lyricsFollowBtn" onclick="toggleLyricsFollow()" aria-pressed="true"><i data-lucide="locate-fixed" aria-hidden="true"></i><span>Follow</span></button>
-            <button class="lyrics-close-btn" onclick="closeLyricsPanel()" aria-label="Close lyrics"><i data-lucide="x" aria-hidden="true"></i></button>
+            <div class="lyrics-panel-actions">
+                <button class="lyrics-follow-btn active" id="lyricsFollowBtn" onclick="toggleLyricsFollow()" aria-pressed="true"><i data-lucide="locate-fixed" aria-hidden="true"></i><span>Follow</span></button>
+                <button class="lyrics-close-btn" onclick="closeLyricsPanel()" aria-label="Close lyrics"><i data-lucide="x" aria-hidden="true"></i></button>
+            </div>
         </div>
         <div class="lyrics-panel-body" id="lyricsPanelBody">
             <div class="lyrics-state"><div><strong>Lyrics</strong><span>Play a song to see lyrics.</span></div></div>
@@ -27003,6 +27056,10 @@ title: "Bore",
                     title: "Setting",
                     file: "Arjan Dhillon/Setting.mp3",
                     poster: "images/setting.jpeg"
+                },{
+                    title: "Said & Done",
+                    file: "Arjan Dhillon/Said N Done.mp3",
+                    poster: "images/Said N Done.jpeg"
                 }]
             },
             apdhillon: {
