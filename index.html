@@ -29670,6 +29670,8 @@ title: "Bore",
                 document.getElementById('fsArtist').textContent = last.artistName || '';
                 updatePlayerLikeBtn(last.file);
                 updatePlayerDlBtn();
+                updateMediaSession(currentSong, last.artistName || '');
+                updateMediaSessionPlaybackState();
                 syncExplicitBadges(currentSong);
                 updateProgressPaletteFromSong({
                     file: last.file,
@@ -31417,37 +31419,56 @@ title: "Bore",
 
         let mediaSessionTrackKey = '';
 
+        function getMediaSessionArtist(song, fallbackArtistName = '') {
+            const directArtist = [song?.artistName, song?.artist]
+                .find((value) => typeof value === 'string' && value.trim());
+            if (directArtist) return directArtist.trim();
+            const libraryMatch = song?.file ? findSongInLibraryByFile(song.file) : null;
+            const libraryArtist = libraryMatch?.artistName;
+            if (typeof libraryArtist === 'string' && libraryArtist.trim()) return libraryArtist.trim();
+            return typeof fallbackArtistName === 'string' ? fallbackArtistName.trim() : '';
+        }
+
+        function buildMediaSessionArtwork(url, type) {
+            return [96, 128, 192, 256, 512].map((size) => ({
+                src: url,
+                sizes: `${size}x${size}`,
+                type
+            }));
+        }
+
         function getMediaSessionArtwork(song) {
-            const fallback = {
-                src: new URL('images/falconn.jpeg', document.baseURI).href,
-                sizes: '1254x1254',
-                type: 'image/jpeg'
-            };
+            const fallbackUrl = new URL('images/falconn.jpeg', document.baseURI);
+            const fallback = buildMediaSessionArtwork(fallbackUrl.href, 'image/jpeg');
             const poster = typeof song?.poster === 'string' ? song.poster.trim() : '';
-            if (!poster) return [fallback];
+            if (!poster) return fallback;
 
             try {
                 const url = new URL(poster, document.baseURI);
-                const isImageData = url.protocol === 'data:' && /^data:image\//i.test(poster);
-                if (!['http:', 'https:', 'blob:', 'file:'].includes(url.protocol) && !isImageData) {
+                if (url.protocol === 'http:' && window.location.protocol === 'https:') {
+                    console.warn('Media Session artwork must use HTTPS on secure pages:', url.href);
+                    return fallback;
+                }
+                if (!['http:', 'https:'].includes(url.protocol)) {
                     console.warn('Media Session artwork URL uses an unsupported protocol:', url.protocol);
-                    return [fallback];
+                    return fallback;
                 }
                 const extension = url.pathname.toLowerCase().match(/\.([a-z0-9]+)$/)?.[1];
                 const mimeTypes = {
-                    avif: 'image/avif',
-                    gif: 'image/gif',
                     jpeg: 'image/jpeg',
                     jpg: 'image/jpeg',
                     png: 'image/png',
                     webp: 'image/webp'
                 };
-                const artwork = { src: url.href };
-                if (mimeTypes[extension]) artwork.type = mimeTypes[extension];
-                return [artwork];
+                const type = mimeTypes[extension];
+                if (!type) {
+                    console.warn('Media Session artwork uses an unsupported image format:', url.href);
+                    return fallback;
+                }
+                return buildMediaSessionArtwork(url.href, type);
             } catch (error) {
                 console.warn('Unable to resolve Media Session artwork:', error);
-                return [fallback];
+                return fallback;
             }
         }
 
@@ -31474,9 +31495,15 @@ title: "Bore",
                 return;
             }
 
-            const title = String(song.title || 'Untitled');
-            const artist = String(artistName || song.artistName || 'Unknown artist');
-            const album = String(song.album || song.albumName || deriveSongAlbum(song, artist) || 'Singles');
+            const title = String(
+                (typeof song.title === 'string' && song.title.trim())
+                    ? song.title.trim()
+                    : song.file?.split('/').pop()?.replace(/\.[^.]+$/, '') || ''
+            ).trim();
+            const artist = getMediaSessionArtist(song, artistName);
+            const albumValue = [song.album, song.albumName]
+                .find((value) => typeof value === 'string' && value.trim());
+            const album = String(albumValue || deriveSongAlbum(song, artist)).trim();
             const trackKey = String(song.file || `${title}\u0000${artist}\u0000${album}`);
             if (trackKey !== mediaSessionTrackKey) {
                 clearMediaSessionPosition(mediaSession);
@@ -31485,20 +31512,16 @@ title: "Bore",
 
             const metadata = {
                 title,
-                artist,
-                album,
                 artwork: getMediaSessionArtwork(song)
             };
+            if (artist) metadata.artist = artist;
+            if (album) metadata.album = album;
             try {
                 mediaSession.metadata = new window.MediaMetadata(metadata);
             } catch (error) {
                 console.warn('Unable to set Media Session metadata:', error);
                 try {
-                    metadata.artwork = [{
-                        src: new URL('images/falconn.jpeg', document.baseURI).href,
-                        sizes: '1254x1254',
-                        type: 'image/jpeg'
-                    }];
+                    metadata.artwork = buildMediaSessionArtwork(new URL('images/falconn.jpeg', document.baseURI).href, 'image/jpeg');
                     mediaSession.metadata = new window.MediaMetadata(metadata);
                 } catch (fallbackError) {
                     console.warn('Unable to set fallback Media Session metadata:', fallbackError);
@@ -32083,14 +32106,17 @@ title: "Bore",
             posterEl.src = song.poster;
             playerTitle.textContent = song.title;
             const artistKey = currentArtistKey || Object.keys(artists).find((k) => artists[k].songs === currentSongs);
-            const artistName = artistKey ? getArtistDisplayNameByKey(artistKey) : (song.artistName || '');
+            const artistName = getMediaSessionArtist(song, artistKey ? getArtistDisplayNameByKey(artistKey) : '');
             playerArtist.textContent = artistName;
+            updateMediaSession(song, artistName);
+            updateMediaSessionPlaybackState();
             syncExplicitBadges(song);
             updatePlayerLikeBtn(song.file);
             updatePlayerDlBtn();
             audio.play().then(() => {
                 if (requestId !== playbackRequestId) return;
                 resumeAudioContext('song-play');
+                updateMediaSessionPlaybackState();
                 if (!shouldCrossfade) {
                     audio.volume = targetVol;
                     setCrossfadeGain(crossfadeMainGain, 1);
@@ -32167,7 +32193,6 @@ title: "Bore",
             if (lyricsPanelOpen) loadLyricsPanel(currentSong);
             else syncLyricsPanelShell();
             updateNowPlayingIndicator();
-            updateMediaSession(song, artistName);
             scheduleSmartPreload('playback');
             return true;
         }
@@ -32179,6 +32204,7 @@ title: "Bore",
                     resumeAudioContext('toggle-play');
                     setPlayButtonIcons(false);
                     updateNowPlayingIndicator();
+                    updateMediaSessionPlaybackState();
                 }).catch(() => {
                     playbackIntended = false;
                     setTimelinePlaybackEffect(false);
@@ -32752,7 +32778,7 @@ title: "Bore",
                 currentArtistKey = playbackSource.artistKey;
             }
             if (!played) {
-                const artistName = song.artistName || playerArtist.textContent || '';
+                const artistName = getMediaSessionArtist(song, playerArtist.textContent || '');
                 const previousCurrent = currentSong ? currentSong.file : '';
                 currentSong = song;
                 syncPlayerProgressVisibility();
@@ -32764,6 +32790,8 @@ title: "Bore",
                 posterEl.src = song.poster;
                 playerTitle.textContent = song.title;
                 playerArtist.textContent = artistName;
+                updateMediaSession(song, artistName);
+                updateMediaSessionPlaybackState();
                 syncExplicitBadges(song);
                 updatePlayerLikeBtn(song.file);
                 updatePlayerDlBtn();
@@ -32773,6 +32801,7 @@ title: "Bore",
                     setPrimaryAudioSource(src);
                     playbackIntended = true;
                     await audio.play();
+                    updateMediaSessionPlaybackState();
                     setPlayButtonIcons(false);
                 } catch (e) {
                     playbackIntended = false;

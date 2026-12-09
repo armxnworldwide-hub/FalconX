@@ -1,4 +1,4 @@
-const CACHE_NAME = 'falcon-pwa-v29';
+const CACHE_NAME = 'falcon-pwa-v30';
 const LEGACY_CACHE_NAMES = ['falcon-offline-v3', 'falcon-offline-v2'];
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './sw.js', './images/falconn.jpeg'];
 const MEDIA_RE = /\/(songs|images)\//;
@@ -16,7 +16,11 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((name) => name !== CACHE_NAME).map((name) => caches.delete(name)))).then(() => self.clients.claim())
+    caches.keys().then((keys) => Promise.all(
+      keys
+        .filter((name) => name.startsWith('falcon-pwa-v') && name !== CACHE_NAME)
+        .map((name) => caches.delete(name))
+    )).then(() => self.clients.claim())
   );
 });
 
