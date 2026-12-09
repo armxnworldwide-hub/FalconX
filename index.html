@@ -32170,6 +32170,9 @@ title: "Bore",
             syncExplicitBadges(song);
             updatePlayerLikeBtn(song.file);
             updatePlayerDlBtn();
+            updateFullPlayerUI();
+            if (lyricsPanelOpen) loadLyricsPanel(currentSong);
+            else syncLyricsPanelShell();
             audio.play().then(() => {
                 if (requestId !== playbackRequestId) return;
                 resumeAudioContext('song-play');
@@ -32246,9 +32249,6 @@ title: "Bore",
             savePlaybackMemory();
             renderQueuePanel();
             syncPlaybackModeUI();
-            updateFullPlayerUI();
-            if (lyricsPanelOpen) loadLyricsPanel(currentSong);
-            else syncLyricsPanelShell();
             updateNowPlayingIndicator();
             scheduleSmartPreload('playback');
             return true;
