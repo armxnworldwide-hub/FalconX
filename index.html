@@ -30305,6 +30305,32 @@ title: "Bore",
             return String(i + 1);
         }
 
+        function syncCurrentSongArtwork(row, infoSelector, isPlaying) {
+            const info = row.querySelector(infoSelector);
+            if (!info) return;
+            let vinyl = null;
+            let image = null;
+            for (const child of info.children) {
+                if (child.classList.contains('current-song-vinyl')) vinyl = child;
+                if (child.tagName === 'IMG') image = child;
+            }
+            if (isPlaying) {
+                if (vinyl || !image) return;
+                vinyl = document.createElement('span');
+                vinyl.className = 'current-song-vinyl';
+                vinyl.setAttribute('aria-hidden', 'true');
+                const center = document.createElement('span');
+                center.className = 'current-song-vinyl-center';
+                info.insertBefore(vinyl, image);
+                vinyl.append(image, center);
+                return;
+            }
+            if (!vinyl) return;
+            image = vinyl.querySelector('img');
+            if (image) info.insertBefore(image, vinyl);
+            vinyl.remove();
+        }
+
         function updatePlaylistPlayingState(autoScrollActive = false) {
             if (!currentPlaylistId) return;
             const list = document.getElementById('playlistSongsList');
