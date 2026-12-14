@@ -4127,6 +4127,115 @@
             transition: none;
             overflow-anchor: none;
         }
+
+        .bulk-selection-toolbar {
+            position: fixed;
+            top: 12px;
+            left: 50%;
+            z-index: 1300;
+            transform: translateX(-50%);
+            min-width: 320px;
+            max-width: calc(100vw - 24px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px;
+            border: 1px solid rgba(255, 255, 255, .16);
+            border-radius: 999px;
+            background: rgba(18, 18, 18, .96);
+            box-shadow: 0 12px 36px rgba(0, 0, 0, .48);
+            backdrop-filter: blur(18px);
+        }
+
+        .bulk-selection-toolbar.hidden {
+            display: none;
+        }
+
+        .bulk-selection-count {
+            min-width: 82px;
+            padding: 0 8px;
+            color: var(--text);
+            font-size: .78rem;
+            font-weight: 850;
+            white-space: nowrap;
+        }
+
+        .bulk-selection-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .bulk-selection-action,
+        .bulk-selection-cancel {
+            min-height: 36px;
+            border-radius: 999px;
+            font-family: inherit;
+            font-size: .76rem;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .bulk-selection-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 0 12px;
+            border: 1px solid var(--accent);
+            background: var(--accent);
+            color: #101500;
+        }
+
+        .bulk-selection-action:disabled {
+            border-color: rgba(255, 255, 255, .12);
+            background: rgba(255, 255, 255, .07);
+            color: var(--text2);
+            cursor: default;
+        }
+
+        .bulk-selection-cancel {
+            padding: 0 10px;
+            border: 1px solid rgba(255, 255, 255, .14);
+            background: rgba(255, 255, 255, .07);
+            color: var(--text);
+        }
+
+        .bulk-selection-action .lucide,
+        .bulk-selection-cancel .lucide {
+            width: 15px;
+            height: 15px;
+        }
+
+        @media (max-width: 560px) {
+            .bulk-selection-toolbar {
+                top: 8px;
+                min-width: 0;
+                width: calc(100vw - 16px);
+            }
+
+            .bulk-selection-count {
+                min-width: 66px;
+                padding: 0 5px;
+                font-size: .72rem;
+            }
+
+            .bulk-selection-action {
+                padding: 0 9px;
+            }
+        }
+
+        .song-row.bulk-selected,
+        .playlist-song-row.bulk-selected,
+        .fav-song-row.bulk-selected,
+        .hx-row.bulk-selected,
+        .hx-trend-card.bulk-selected,
+        .hx-rec-card.bulk-selected,
+        .hx-album-card.bulk-selected {
+            border-color: rgba(200, 245, 66, .72) !important;
+            background: rgba(200, 245, 66, .105) !important;
+            box-shadow: inset 3px 0 0 var(--accent);
+        }
         
         .playlist-song-row[draggable="true"] {
             cursor: grab;
@@ -27633,10 +27742,10 @@ title: "Bore",
             const libraryTrackCount = songPool.length;
             const playClick = (song) => `playSongByFile('${deps.escA(song.file)}')`;
             const historyClick = (song) => `playFromHistory('${deps.escA(song.file)}','${deps.escA(song.artistKey || '')}')`;
-            const miniRowHTML = (song, useHistory = false, icon = 'plus') => `<div class="home-mini-row hx-row" onclick="${useHistory ? historyClick(song) : playClick(song)}"><img src="${deps.escH(song.poster)}" onerror="this.style.background='var(--surface3)'" loading="lazy"><div class="home-text"><div class="home-title">${deps.songTitleHTML(song)}</div><div class="home-meta">${deps.escH(song.artistName || '')}</div></div><button class="home-icon-action" onclick="event.stopPropagation();addSongToQueueByFile('${deps.escA(song.file)}', false)" title="Add to queue">${deps.uiIcon(icon)}</button></div>`;
-            const trendCardHTML = (song, i) => `<div class="hx-trend-card" onclick="${playClick(song)}"><div class="hx-trend-rank">${String(i + 1).padStart(2, '0')}</div><img src="${deps.escH(song.poster)}" onerror="this.style.background='var(--surface3)'" loading="lazy"><div class="home-text"><div class="home-title">${deps.songTitleHTML(song)}</div><div class="home-meta">${deps.escH(song.artistName)} - ${song.plays || song.playCount || 0} plays</div></div><button class="home-icon-action" onclick="event.stopPropagation();addSongToQueueByFile('${deps.escA(song.file)}', false)" title="Add to queue">${deps.uiIcon('list-plus')}</button></div>`;
-            const recCardHTML = (song, i) => `<div class="hx-rec-card" onclick="${playClick(song)}"><div class="hx-rec-art"><img src="${deps.escH(song.poster)}" onerror="this.style.background='var(--surface3)'" loading="lazy"><button class="card-play-btn" onclick="event.stopPropagation();${playClick(song)}">${deps.uiIcon('play')}</button></div><div class="home-title">${deps.songTitleHTML(song)}</div><div class="home-meta">${deps.escH(song.artistName || '')}${i === 0 ? ' - Prime pick' : ''}</div></div>`;
-            const albumCardHTML = (album) => `<div class="home-album-card hx-album-card" onclick="${playClick(album.songs[0])}"><img src="${deps.escH(album.poster)}" onerror="this.style.background='var(--surface3)'" loading="lazy"><div class="home-album-title"><span class="title-with-badge"><span class="title-text">${deps.escH(album.album)}</span>${deps.collectionNewBadgeHTML(album.songs)}</span></div><div class="home-album-meta">${deps.escH(album.artistName)} - ${album.songs.length} track${album.songs.length !== 1 ? 's' : ''}</div></div>`;
+            const miniRowHTML = (song, useHistory = false, icon = 'plus') => `<div class="home-mini-row hx-row" data-file="${deps.escH(song.file)}" onclick="${useHistory ? historyClick(song) : playClick(song)}"><img src="${deps.escH(song.poster)}" onerror="this.style.background='var(--surface3)'" loading="lazy"><div class="home-text"><div class="home-title">${deps.songTitleHTML(song)}</div><div class="home-meta">${deps.escH(song.artistName || '')}</div></div><button class="home-icon-action" onclick="event.stopPropagation();addSongToQueueByFile('${deps.escA(song.file)}', false)" title="Add to queue">${deps.uiIcon(icon)}</button></div>`;
+            const trendCardHTML = (song, i) => `<div class="hx-trend-card" data-file="${deps.escH(song.file)}" onclick="${playClick(song)}"><div class="hx-trend-rank">${String(i + 1).padStart(2, '0')}</div><img src="${deps.escH(song.poster)}" onerror="this.style.background='var(--surface3)'" loading="lazy"><div class="home-text"><div class="home-title">${deps.songTitleHTML(song)}</div><div class="home-meta">${deps.escH(song.artistName)} - ${song.plays || song.playCount || 0} plays</div></div><button class="home-icon-action" onclick="event.stopPropagation();addSongToQueueByFile('${deps.escA(song.file)}', false)" title="Add to queue">${deps.uiIcon('list-plus')}</button></div>`;
+            const recCardHTML = (song, i) => `<div class="hx-rec-card" data-file="${deps.escH(song.file)}" onclick="${playClick(song)}"><div class="hx-rec-art"><img src="${deps.escH(song.poster)}" onerror="this.style.background='var(--surface3)'" loading="lazy"><button class="card-play-btn" onclick="event.stopPropagation();${playClick(song)}">${deps.uiIcon('play')}</button></div><div class="home-title">${deps.songTitleHTML(song)}</div><div class="home-meta">${deps.escH(song.artistName || '')}${i === 0 ? ' - Prime pick' : ''}</div></div>`;
+            const albumCardHTML = (album) => `<div class="home-album-card hx-album-card" data-file="${deps.escH(album.songs[0]?.file || '')}" onclick="${playClick(album.songs[0])}"><img src="${deps.escH(album.poster)}" onerror="this.style.background='var(--surface3)'" loading="lazy"><div class="home-album-title"><span class="title-with-badge"><span class="title-text">${deps.escH(album.album)}</span>${deps.collectionNewBadgeHTML(album.songs)}</span></div><div class="home-album-meta">${deps.escH(album.artistName)} - ${album.songs.length} track${album.songs.length !== 1 ? 's' : ''}</div></div>`;
             const moodTilesHTML = [
                 { icon: 'heart', title: 'Favorites', meta: `<span data-home-liked-count>${likedSongs.size}</span> saved`, action: 'showLikedSongs()' },
                 { icon: 'list-music', title: 'Playlists', meta: `${Object.keys(deps.getPlaylists() || {}).length} collections`, action: 'showPlaylists()' },
@@ -33220,6 +33329,100 @@ title: "Bore",
                 tracking: false,
                 axis: ''
             };
+            let holdTimer = 0;
+            let holdRow = null;
+
+            const ensureBulkSelectionToolbar = () => {
+                if (document.getElementById('bulkSelectionToolbar')) return;
+                const toolbar = document.createElement('div');
+                toolbar.id = 'bulkSelectionToolbar';
+                toolbar.className = 'bulk-selection-toolbar hidden';
+                toolbar.innerHTML = `
+                    <span class="bulk-selection-count" id="bulkSelectionCount">0 selected</span>
+                    <div class="bulk-selection-actions">
+                        <button class="bulk-selection-action" type="button" onclick="createPlaylistFromBulkSelection()">${uiIcon('folder-plus')}<span>New Playlist</span></button>
+                        <button class="bulk-selection-cancel" type="button" onclick="cancelBulkSelection()" aria-label="Cancel selection">${uiIcon('x')}</button>
+                    </div>`;
+                document.body.appendChild(toolbar);
+                renderLucideIcons(toolbar);
+            };
+
+            const refreshBulkSelectionToolbar = () => {
+                ensureBulkSelectionToolbar();
+                const toolbar = document.getElementById('bulkSelectionToolbar');
+                if (!toolbar) return;
+                toolbar.classList.toggle('hidden', !bulkSelectionState.active);
+                const count = bulkSelectionState.files.size;
+                const countEl = document.getElementById('bulkSelectionCount');
+                if (countEl) countEl.textContent = `${count} selected`;
+                const action = toolbar.querySelector('.bulk-selection-action');
+                if (action) action.disabled = count === 0;
+                document.querySelectorAll('.song-row[data-file], .playlist-song-row[data-file], .fav-song-row[data-file], .hx-row[data-file], .hx-trend-card[data-file], .hx-rec-card[data-file], .hx-album-card[data-file]').forEach((row) => {
+                    const fileId = row.getAttribute('data-file') || '';
+                    row.classList.toggle('bulk-selected', bulkSelectionState.active && bulkSelectionState.files.has(fileId));
+                });
+            };
+
+            window.cancelBulkSelection = () => {
+                bulkSelectionState.active = false;
+                bulkSelectionState.files.clear();
+                bulkSelectionState.suppressNextClick = false;
+                refreshBulkSelectionToolbar();
+            };
+
+            window.toggleBulkSelectedSong = (fileId) => {
+                if (!fileId) return;
+                if (bulkSelectionState.files.has(fileId)) bulkSelectionState.files.delete(fileId);
+                else bulkSelectionState.files.add(fileId);
+                if (!bulkSelectionState.files.size) bulkSelectionState.active = false;
+                refreshBulkSelectionToolbar();
+            };
+
+            const enterBulkSelection = (row) => {
+                if (!row) return;
+                const fileId = row.getAttribute('data-file') || '';
+                if (!fileId) return;
+                bulkSelectionState.active = true;
+                bulkSelectionState.files.add(fileId);
+                bulkSelectionState.suppressNextClick = true;
+                refreshBulkSelectionToolbar();
+                if (navigator.vibrate) navigator.vibrate(35);
+            };
+
+            window.createPlaylistFromBulkSelection = () => {
+                if (!bulkSelectionState.files.size) return;
+                openModal('Create Playlist', 'Playlist name…', 'Create', () => {
+                    const name = document.getElementById('modalInput').value.trim();
+                    if (!name) return;
+                    const id = 'pl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+                    const songs = [];
+                    bulkSelectionState.files.forEach((fileId) => {
+                        const found = findSongInLibraryByFile(fileId);
+                        if (!found) return;
+                        const artistName = found.artistName || found.song.artistName || found.song.artist || '';
+                        const payload = normalizeSongForSorting({
+                            ...found.song,
+                            artistName,
+                            artist: artistName,
+                            addedAt: Date.now()
+                        }, songs.length, { scope: 'playlist', artistName });
+                        delete payload.__baseIndex;
+                        delete payload.likedAt;
+                        delete payload.downloadedAt;
+                        songs.push(payload);
+                    });
+                    if (!songs.length) {
+                        showToast('No songs available');
+                        return;
+                    }
+                    playlists[id] = { name, createdAt: Date.now(), songs };
+                    savePlaylists();
+                    const count = songs.length;
+                    cancelBulkSelection();
+                    showToast(`${count} song${count === 1 ? '' : 's'} added to "${name}"`);
+                    openPlaylist(id);
+                });
+            };
 
             const resolveRowSongFile = (rowEl) => {
                 if (!rowEl) return '';
@@ -33239,7 +33442,7 @@ title: "Bore",
                 const target = e.target;
                 if (!(target instanceof Element)) return;
                 if (target.closest('button') || target.closest('a') || target.closest('input')) return;
-                const row = target.closest('.song-row, .playlist-song-row, .fav-song-row');
+                const row = target.closest('.song-row, .playlist-song-row, .fav-song-row, .hx-row, .hx-trend-card, .hx-rec-card, .hx-album-card');
                 if (!row) return;
                 state.row = row;
                 state.startX = e.touches[0].clientX;
@@ -33247,12 +33450,21 @@ title: "Bore",
                 state.lastX = state.startX;
                 state.tracking = true;
                 state.axis = '';
+                holdRow = row;
+                clearTimeout(holdTimer);
+                holdTimer = window.setTimeout(() => {
+                    enterBulkSelection(row);
+                }, 4000);
             };
 
             const onMove = (e) => {
                 if (!state.tracking || !state.row || !e.touches || !e.touches[0]) return;
                 const dx = e.touches[0].clientX - state.startX;
                 const dy = e.touches[0].clientY - state.startY;
+                if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
+                    clearTimeout(holdTimer);
+                    holdRow = null;
+                }
                 if (!state.axis) {
                     if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
                     state.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
@@ -33270,6 +33482,8 @@ title: "Bore",
             };
 
             const finish = () => {
+                clearTimeout(holdTimer);
+                holdRow = null;
                 if (!state.row) return;
                 const row = state.row;
                 const delta = state.lastX - state.startX;
@@ -33302,11 +33516,60 @@ title: "Bore",
             area.addEventListener('contextmenu', (e) => {
                 const target = e.target;
                 if (!(target instanceof Element)) return;
-                const row = target.closest('.song-row, .playlist-song-row, .fav-song-row');
+                const row = target.closest('.song-row, .playlist-song-row, .fav-song-row, .hx-row, .hx-trend-card, .hx-rec-card, .hx-album-card');
                 if (!row) return;
                 if (target.closest('.song-more-btn, .ps-icon-btn, .fav-icon-btn')) return;
                 e.preventDefault();
+                enterBulkSelection(row);
             });
+
+            area.addEventListener('pointerdown', (e) => {
+                if (e.pointerType && e.pointerType !== 'mouse') return;
+                const target = e.target;
+                if (!(target instanceof Element)) return;
+                if (target.closest('button') || target.closest('a') || target.closest('input')) return;
+                const row = target.closest('.song-row, .playlist-song-row, .fav-song-row, .hx-row, .hx-trend-card, .hx-rec-card, .hx-album-card');
+                if (!row) return;
+                holdRow = row;
+                clearTimeout(holdTimer);
+                holdTimer = window.setTimeout(() => enterBulkSelection(row), 4000);
+            });
+
+            area.addEventListener('pointermove', () => {
+                clearTimeout(holdTimer);
+                holdRow = null;
+            });
+            area.addEventListener('pointerup', () => {
+                clearTimeout(holdTimer);
+                holdRow = null;
+            });
+            area.addEventListener('pointercancel', () => {
+                clearTimeout(holdTimer);
+                holdRow = null;
+            });
+
+            area.addEventListener('click', (e) => {
+                if (!bulkSelectionState.active) return;
+                const target = e.target;
+                if (!(target instanceof Element)) return;
+                const row = target.closest('.song-row, .playlist-song-row, .fav-song-row, .hx-row, .hx-trend-card, .hx-rec-card, .hx-album-card');
+                if (!row) return;
+                e.preventDefault();
+                e.stopPropagation();
+                if (bulkSelectionState.suppressNextClick) {
+                    bulkSelectionState.suppressNextClick = false;
+                    return;
+                }
+                const fileId = row.getAttribute('data-file') || '';
+                window.toggleBulkSelectedSong(fileId);
+            }, true);
+
+            if ('MutationObserver' in window) {
+                const selectionObserver = new MutationObserver(() => {
+                    if (bulkSelectionState.active) refreshBulkSelectionToolbar();
+                });
+                selectionObserver.observe(area, { childList: true, subtree: true });
+            }
         }
 
         function setupMobileScrollPerformance() {
@@ -36331,6 +36594,7 @@ title: "Bore",
         dlQueue.forEach((item) => renderDpItem(item));
         renderQueuePanel();
         setupQueuePanelInteractions();
+        let bulkSelectionState = { active: false, files: new Set(), suppressNextClick: false };
         setupSongRowSwipeGestures();
         setupMobileScrollPerformance();
         initAmbientParticles();
