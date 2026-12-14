@@ -5018,6 +5018,11 @@
             color: var(--text2);
             flex-shrink: 0;
         }
+
+        .song-row-menu-item.danger,
+        .song-row-menu-item.danger .lucide {
+            color: #ff7777;
+        }
         
         .skeleton {
             position: relative;
@@ -30875,7 +30880,7 @@ title: "Bore",
             const canDrag = currentPlaylistSortType === 'custom';
             const artworkImg = `<img src="${escH(song.poster)}" onerror="this.style.background='#282828'">`;
             const artwork = playing ? `<span class="current-song-vinyl" aria-hidden="true">${artworkImg}<span class="current-song-vinyl-center"></span></span>` : artworkImg;
-            return `<div class="playlist-song-row${playing?' playing':''}" data-file="${escH(song.file)}" draggable="${canDrag ? 'true' : 'false'}" onclick="playFromPlaylist('${escA(plId)}',${i})"><div class="ps-num">${playlistIndexContent(i, playing)}</div><div class="ps-info">${artwork}<div class="ps-text"><h4>${songTitleHTML(song)}</h4><p>${escH(song.artistName||song.artist||'')}</p></div></div><div class="ps-actions"><button class="ps-icon-btn${liked?' liked':''}" data-like-file="${escH(song.file)}" title="${liked?'Unlike':'Like'}" onclick="event.stopPropagation();togglePlaylistLike('${escA(plId)}','${escA(song.file)}')">${liked?uiIcon('heart'):uiIcon('heart-off')}</button><button class="ps-icon-btn${downloaded?' downloaded':''}${downloading?' downloading':''}" data-download-file="${escH(song.file)}" title="${downloaded?'Remove offline download':downloading?'Download in progress':'Download song'}" onclick="event.stopPropagation();handleDlBtn(this,'${escA(song.file)}')">${uiIcon(downloaded?'check':downloading?'loader-circle':'download')}</button><button class="ps-icon-btn" title="More options" onclick="event.stopPropagation();showSongRowActionsMenu(event,'${escA(song.file)}')">${uiIcon('more-horizontal')}</button><button class="ps-icon-btn ps-remove" title="Remove from playlist" aria-label="Remove ${escH(song.title || 'song')} from playlist" onclick="event.stopPropagation();removeSongFromPlaylist('${escA(song.file)}','${escA(song.file)}')">${uiIcon('trash-2')}</button></div></div>`;
+            return `<div class="playlist-song-row${playing?' playing':''}" data-file="${escH(song.file)}" draggable="${canDrag ? 'true' : 'false'}" onclick="playFromPlaylist('${escA(plId)}',${i})"><div class="ps-num">${playlistIndexContent(i, playing)}</div><div class="ps-info">${artwork}<div class="ps-text"><h4>${songTitleHTML(song)}</h4><p>${escH(song.artistName||song.artist||'')}</p></div></div><div class="ps-actions"><button class="ps-icon-btn${liked?' liked':''}" data-like-file="${escH(song.file)}" title="${liked?'Unlike':'Like'}" onclick="event.stopPropagation();togglePlaylistLike('${escA(plId)}','${escA(song.file)}')">${liked?uiIcon('heart'):uiIcon('heart-off')}</button><button class="ps-icon-btn${downloaded?' downloaded':''}${downloading?' downloading':''}" data-download-file="${escH(song.file)}" title="${downloaded?'Remove offline download':downloading?'Download in progress':'Download song'}" onclick="event.stopPropagation();handleDlBtn(this,'${escA(song.file)}')">${uiIcon(downloaded?'check':downloading?'loader-circle':'download')}</button><button class="ps-icon-btn" title="More options" onclick="event.stopPropagation();showSongRowActionsMenu(event,'${escA(song.file)}')">${uiIcon('more-horizontal')}</button></div></div>`;
         }
 
         window.playFromPlaylist = (plId,i) => { const source=getPlaylistPlaybackSource(plId); if(!source[i])return; currentSongs=source.map(s=>({...s})); currentArtistKey=null; currentIndex=i; playSong(i,true); };
@@ -31097,7 +31102,8 @@ title: "Bore",
             menu.className = 'song-row-action-menu';
             const liked = likedSongs.has(song.file);
             const downloaded = isDownloaded(song.file);
-            const top = Math.min(window.innerHeight - 320, Math.max(12, rect.bottom + 8));
+            const isPlaylistSong = !!currentPlaylistId && !!playlists[currentPlaylistId]?.songs?.some((item) => item.file === song.file);
+            const top = Math.min(window.innerHeight - (isPlaylistSong ? 370 : 320), Math.max(12, rect.bottom + 8));
             const left = Math.min(window.innerWidth - 240, Math.max(12, rect.right - 205));
             menu.style.top = `${top}px`;
             menu.style.left = `${left}px`;
@@ -31109,6 +31115,7 @@ title: "Bore",
                 <button class="song-row-menu-item" data-action="share">${uiIcon('share-2')}<span>Share</span></button>
                 <button class="song-row-menu-item" data-action="details">${uiIcon('info')}<span>Song Details</span></button>
                 <button class="song-row-menu-item" data-action="like">${uiIcon(liked ? 'heart' : 'heart-off')}<span>${liked ? 'Remove from Liked Songs' : 'Add to Liked Songs'}</span></button>
+                ${isPlaylistSong ? `<button class="song-row-menu-item danger" data-action="remove-playlist">${uiIcon('trash-2')}<span>Remove from Playlist</span></button>` : ''}
             `;
             document.body.appendChild(menu);
             renderLucideIcons(menu);
@@ -31165,6 +31172,14 @@ title: "Bore",
                 closeDropdown();
                 toggleLike(song.file);
             });
+            const removeFromPlaylistButton = menu.querySelector('[data-action="remove-playlist"]');
+            if (removeFromPlaylistButton) {
+                removeFromPlaylistButton.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    closeDropdown();
+                    removeSongFromPlaylist(currentPlaylistId, song.file);
+                });
+            }
             openDropdownEl = menu;
         }
 
