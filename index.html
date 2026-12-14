@@ -31323,6 +31323,49 @@ title: "Bore",
             return null;
         }
 
+        async function downloadSongToDevice(song) {
+            if (!song?.file) {
+                showToast('Song download is unavailable');
+                return;
+            }
+            showToast('Preparing device download...');
+            try {
+                let src;
+                try {
+                    const resolved = await getAudioResolution('songs/' + song.file);
+                    src = resolved.src;
+                } catch (e) {
+                    src = new URL('songs/' + song.file.split('/').map(encodeURIComponent).join('/'), window.location.href).href;
+                }
+                const response = await fetch(src);
+                if (!response.ok) throw new Error(`Download failed: ${response.status}`);
+                const blob = await response.blob();
+                const objectUrl = URL.createObjectURL(blob);
+                const extensionMatch = String(song.file).match(/\.([a-z0-9]+)$/i);
+                const extension = extensionMatch ? extensionMatch[1].toLowerCase() : 'mp3';
+                const baseName = String(song.title || 'FalconX song')
+                    .replace(/[<>:"/\\|?*\u0000-\u001F]/g, '')
+                    .trim()
+                    .replace(/\s+/g, ' ') || 'FalconX song';
+                const artistName = String(song.artistName || song.artist || '').replace(/[<>:"/\\|?*\u0000-\u001F]/g, '').trim();
+                const fileName = `${artistName ? artistName + ' - ' : ''}${baseName}.${extension}`;
+                const link = document.createElement('a');
+                link.href = objectUrl;
+                link.download = fileName;
+                link.rel = 'noopener';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                window.setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
+                showToast('Download started');
+            } catch (error) {
+                console.warn('Device download failed:', error);
+                showToast('Unable to download song');
+            }
+        }
+
+        window.downloadSongToDevice = downloadSongToDevice;
+
         function showSongRowActionsMenu(e, fileId, rowIndex = null) {
             e.stopPropagation();
             closeDropdown();
@@ -31335,7 +31378,7 @@ title: "Bore",
             const liked = likedSongs.has(song.file);
             const downloaded = isDownloaded(song.file);
             const isPlaylistSong = !!currentPlaylistId && !!playlists[currentPlaylistId]?.songs?.some((item) => item.file === song.file);
-            const top = Math.min(window.innerHeight - (isPlaylistSong ? 370 : 320), Math.max(12, rect.bottom + 8));
+            const top = Math.min(window.innerHeight - (isPlaylistSong ? 420 : 370), Math.max(12, rect.bottom + 8));
             const left = Math.min(window.innerWidth - 240, Math.max(12, rect.right - 205));
             menu.style.top = `${top}px`;
             menu.style.left = `${left}px`;
@@ -31343,7 +31386,8 @@ title: "Bore",
                 <div class="song-row-menu-header">${escH(song.title || 'Song')}</div>
                 <button class="song-row-menu-item" data-action="queue">${uiIcon('list-plus')}<span>Add to Queue</span></button>
                 <button class="song-row-menu-item" data-action="playlist">${uiIcon('folder-plus')}<span>Add to Another Playlist</span></button>
-                <button class="song-row-menu-item" data-action="download">${uiIcon(downloaded ? 'check' : 'download')}<span>${downloaded ? 'Remove Download' : 'Download'}</span></button>
+                <button class="song-row-menu-item" data-action="download">${uiIcon(downloaded ? 'check' : 'hard-drive-download')}<span>${downloaded ? 'Remove Offline Save' : 'Save Offline'}</span></button>
+                <button class="song-row-menu-item" data-action="device-download">${uiIcon('download')}<span>Download to Device</span></button>
                 <button class="song-row-menu-item" data-action="share">${uiIcon('share-2')}<span>Share</span></button>
                 <button class="song-row-menu-item" data-action="details">${uiIcon('info')}<span>Song Details</span></button>
                 <button class="song-row-menu-item" data-action="like">${uiIcon(liked ? 'heart' : 'heart-off')}<span>${liked ? 'Remove from Liked Songs' : 'Add to Liked Songs'}</span></button>
@@ -31371,6 +31415,11 @@ title: "Bore",
                 const tempBtn = document.createElement('button');
                 await handleDlBtn(tempBtn, song.file);
                 refreshVisibleSongLists();
+            });
+            menu.querySelector('[data-action="device-download"]').addEventListener('click', async (event) => {
+                event.stopPropagation();
+                closeDropdown();
+                await downloadSongToDevice(song);
             });
             menu.querySelector('[data-action="share"]').addEventListener('click', (event) => {
                 event.stopPropagation();
