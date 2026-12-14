@@ -33379,11 +33379,19 @@ title: "Bore",
                 toolbar.innerHTML = `
                     <span class="bulk-selection-count" id="bulkSelectionCount">0 selected</span>
                     <div class="bulk-selection-actions">
-                        <button class="bulk-selection-action" type="button" onclick="openBulkPlaylistPicker(event)">${uiIcon('folder-plus')}<span>Add to Playlist</span></button>
-                        <button class="bulk-selection-cancel" type="button" onclick="cancelBulkSelection()" aria-label="Cancel selection">${uiIcon('x')}</button>
+                        <button class="bulk-selection-action" id="bulkSelectionAddBtn" type="button">${uiIcon('folder-plus')}<span>Add to Playlist</span></button>
+                        <button class="bulk-selection-cancel" id="bulkSelectionCancelBtn" type="button" aria-label="Cancel selection">${uiIcon('x')}</button>
                     </div>`;
                 document.body.appendChild(toolbar);
                 renderLucideIcons(toolbar);
+                document.getElementById('bulkSelectionAddBtn')?.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    window.openBulkPlaylistPicker(event);
+                });
+                document.getElementById('bulkSelectionCancelBtn')?.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    window.cancelBulkSelection();
+                });
             };
 
             const refreshBulkSelectionToolbar = () => {
@@ -33430,11 +33438,13 @@ title: "Bore",
 
             window.openBulkPlaylistPicker = (event) => {
                 if (!bulkSelectionState.files.size) return;
+                const addButton = document.getElementById('bulkSelectionAddBtn');
+                const actionTarget = event?.currentTarget || event?.target || addButton;
                 showAddToPlaylistMenu({
                     stopPropagation() {},
                     preventDefault() {},
-                    target: event?.currentTarget || event?.target,
-                    currentTarget: event?.currentTarget || event?.target
+                    target: actionTarget,
+                    currentTarget: actionTarget
                 }, Array.from(bulkSelectionState.files), null);
             };
 
