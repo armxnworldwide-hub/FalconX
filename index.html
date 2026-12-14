@@ -3404,7 +3404,7 @@
             width: min(760px, 100%);
             max-height: min(760px, calc(100vh - 48px));
             display: grid;
-            grid-template-rows: auto auto auto minmax(0, 1fr);
+            grid-template-rows: auto auto auto minmax(0, 1fr) auto;
             overflow: hidden;
             border: 1px solid rgba(255, 255, 255, .14);
             border-radius: 20px;
@@ -3625,6 +3625,81 @@
             height: 15px;
         }
 
+        .playlist-add-select-btn {
+            width: 36px;
+            height: 36px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255, 255, 255, .18);
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .055);
+            color: transparent;
+            cursor: pointer;
+            transition: background .16s ease, border-color .16s ease, color .16s ease, transform .16s ease;
+        }
+
+        .playlist-add-select-btn:hover {
+            border-color: rgba(200, 245, 66, .58);
+            background: rgba(200, 245, 66, .08);
+        }
+
+        .playlist-add-select-btn.selected {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: #101500;
+        }
+
+        .playlist-add-select-btn .lucide {
+            width: 17px;
+            height: 17px;
+        }
+
+        .playlist-add-selection-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 22px calc(12px + env(safe-area-inset-bottom, 0px));
+            border-top: 1px solid rgba(255, 255, 255, .1);
+            background: rgba(10, 10, 10, .92);
+        }
+
+        .playlist-add-selection-count {
+            color: var(--text2);
+            font-size: .78rem;
+            font-weight: 700;
+        }
+
+        .playlist-add-selected-btn {
+            min-width: 150px;
+            min-height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1px solid var(--accent);
+            border-radius: 999px;
+            background: var(--accent);
+            color: #101500;
+            font: inherit;
+            font-size: .82rem;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .playlist-add-selected-btn:disabled {
+            border-color: rgba(255, 255, 255, .12);
+            background: rgba(255, 255, 255, .07);
+            color: var(--text2);
+            cursor: default;
+        }
+
+        .playlist-add-selected-btn .lucide {
+            width: 16px;
+            height: 16px;
+        }
+
         .playlist-add-songs-empty {
             display: grid;
             min-height: 180px;
@@ -3689,6 +3764,14 @@
 
             .playlist-add-song-btn span {
                 display: none;
+            }
+
+            .playlist-add-selection-footer {
+                padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+            }
+
+            .playlist-add-selected-btn {
+                min-width: 132px;
             }
         }
         
@@ -30907,7 +30990,7 @@ title: "Bore",
 
         let playlistAddSongsSheet = null;
         let playlistAddSongsKeyHandler = null;
-        let playlistAddSongsState = { playlistId: '', mode: 'liked', query: '' };
+        let playlistAddSongsState = { playlistId: '', mode: 'liked', query: '', selectedFiles: new Set() };
 
         function getPlaylistAddSongsLibrary() {
             const files = new Set();
@@ -30941,7 +31024,11 @@ title: "Bore",
         function playlistAddSongRowHTML(plId, song) {
             const added = playlistContainsSong(plId, song.file);
             const artist = song.artistName || song.artist || 'Unknown artist';
-            return `<div class="playlist-add-song-row"><img class="playlist-add-song-cover" src="${escH(song.poster || '')}" alt="" onerror="this.style.background='var(--surface3)'"><div class="playlist-add-song-copy"><h4>${songTitleHTML(song)}</h4><p>${escH(artist)}${song.album ? ` • ${escH(song.album)}` : ''}</p></div><button class="playlist-add-song-btn${added ? ' is-added' : ''}" type="button" ${added ? 'disabled' : ''} onclick="addSongFromPlaylistSheet('${escA(plId)}','${escA(song.file)}')" title="${added ? 'Already in playlist' : 'Add to playlist'}">${uiIcon(added ? 'check' : 'plus')}<span>${added ? 'Added' : 'Add'}</span></button></div>`;
+            const selected = playlistAddSongsState.selectedFiles.has(song.file);
+            const selectControl = added
+                ? `<button class="playlist-add-song-btn is-added" type="button" disabled title="Already in playlist">${uiIcon('check')}<span>Added</span></button>`
+                : `<button class="playlist-add-select-btn${selected ? ' selected' : ''}" type="button" aria-label="${selected ? 'Deselect' : 'Select'} ${escH(song.title || 'song')}" aria-pressed="${selected}" onclick="togglePlaylistAddSongSelection('${escA(song.file)}')">${uiIcon('check')}</button>`;
+            return `<div class="playlist-add-song-row${selected ? ' selected' : ''}"><img class="playlist-add-song-cover" src="${escH(song.poster || '')}" alt="" onerror="this.style.background='var(--surface3)'"><div class="playlist-add-song-copy"><h4>${songTitleHTML(song)}</h4><p>${escH(artist)}${song.album ? ` • ${escH(song.album)}` : ''}</p></div>${selectControl}</div>`;
         }
 
         function isMobilePlaylistAddSongsSheet() {
@@ -30973,6 +31060,7 @@ title: "Bore",
             const summary = matching.length > visibleSongs.length
                 ? `Showing the first ${visibleSongs.length} of ${matching.length} songs`
                 : `${matching.length} song${matching.length === 1 ? '' : 's'} available · ${addedCount} already in this playlist`;
+            const selectedCount = playlistAddSongsState.selectedFiles.size;
             playlistAddSongsSheet.innerHTML = `
                 <section class="playlist-add-songs-dialog" role="dialog" aria-modal="true" aria-labelledby="playlistAddSongsTitle">
                     <div class="playlist-add-songs-head">
@@ -30987,6 +31075,10 @@ title: "Bore",
                     <div class="playlist-add-songs-results">
                         <div class="playlist-add-songs-summary">${summary}</div>
                         ${visibleSongs.length ? visibleSongs.map((song) => playlistAddSongRowHTML(plId, song)).join('') : `<div class="playlist-add-songs-empty">${uiIcon(isLikedMode ? 'heart-off' : 'search-x')}<span>${emptyMessage}</span></div>`}
+                    </div>
+                    <div class="playlist-add-selection-footer">
+                        <span class="playlist-add-selection-count">${selectedCount ? `${selectedCount} song${selectedCount === 1 ? '' : 's'} selected` : 'Select songs to add'}</span>
+                        <button class="playlist-add-selected-btn" type="button" onclick="addSelectedSongsToPlaylist()" ${selectedCount ? '' : 'disabled'}>${uiIcon('plus')}<span>${selectedCount ? `Add ${selectedCount} Song${selectedCount === 1 ? '' : 's'}` : 'Add Songs'}</span></button>
                     </div>
                 </section>`;
             const searchInput = document.getElementById('playlistAddSongsSearch');
@@ -31015,7 +31107,7 @@ title: "Bore",
         function openPlaylistAddSongs(plId) {
             if (!playlists[plId]) return;
             closePlaylistAddSongsSheet(false);
-            playlistAddSongsState = { playlistId: plId, mode: 'liked', query: '' };
+            playlistAddSongsState = { playlistId: plId, mode: 'liked', query: '', selectedFiles: new Set() };
             playlistAddSongsSheet = document.createElement('div');
             playlistAddSongsSheet.className = 'playlist-add-songs-sheet';
             playlistAddSongsSheet.addEventListener('click', (event) => {
@@ -31038,7 +31130,7 @@ title: "Bore",
             playlistAddSongsKeyHandler = null;
             playlistAddSongsSheet?.remove();
             playlistAddSongsSheet = null;
-            playlistAddSongsState = { playlistId: '', mode: 'liked', query: '' };
+            playlistAddSongsState = { playlistId: '', mode: 'liked', query: '', selectedFiles: new Set() };
             if (refreshPlaylist && plId && currentPlaylistId === plId && playlists[plId]) openPlaylist(plId);
         }
 
@@ -31054,6 +31146,41 @@ title: "Bore",
             const found = findSongInLibraryByFile(fileId);
             if (!found || !playlists[plId]) return;
             addSongToPlaylistById(found.song, found.artistName, plId);
+            renderPlaylistAddSongsSheet({ preserveScroll: true });
+        };
+        window.togglePlaylistAddSongSelection = (fileId) => {
+            if (!playlistAddSongsState.selectedFiles) playlistAddSongsState.selectedFiles = new Set();
+            if (playlistAddSongsState.selectedFiles.has(fileId)) playlistAddSongsState.selectedFiles.delete(fileId);
+            else playlistAddSongsState.selectedFiles.add(fileId);
+            renderPlaylistAddSongsSheet({ preserveScroll: true });
+        };
+        window.addSelectedSongsToPlaylist = () => {
+            const plId = playlistAddSongsState.playlistId;
+            const playlist = playlists[plId];
+            if (!playlist || !playlistAddSongsState.selectedFiles.size) return;
+            let added = 0;
+            playlistAddSongsState.selectedFiles.forEach((fileId) => {
+                if (playlistContainsSong(plId, fileId)) return;
+                const found = findSongInLibraryByFile(fileId);
+                if (!found) return;
+                const artistName = found.artistName || found.song.artistName || found.song.artist || '';
+                const payload = normalizeSongForSorting({
+                    ...found.song,
+                    artistName,
+                    artist: artistName,
+                    addedAt: Date.now()
+                }, 0, { scope: 'playlist', artistName });
+                delete payload.__baseIndex;
+                delete payload.likedAt;
+                delete payload.downloadedAt;
+                playlist.songs.push(payload);
+                added++;
+            });
+            playlistAddSongsState.selectedFiles.clear();
+            if (added) {
+                savePlaylists();
+                showToast(`${added} song${added === 1 ? '' : 's'} added to "${playlist.name}"`);
+            }
             renderPlaylistAddSongsSheet({ preserveScroll: true });
         };
 
