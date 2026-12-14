@@ -29433,6 +29433,10 @@ title: "Bore",
                 if (showFeedback) showToast('Already downloaded');
                 return;
             }
+            if (!options.downloadAuthorized) {
+                const authorized = await requestDownloadPasskey();
+                if (!authorized) return;
+            }
             const existingItem = getDownloadQueueItem(song.file);
             if (existingItem) {
                 if (existingItem.status === 'error') {
@@ -31085,6 +31089,32 @@ title: "Bore",
         window.openCreatePlaylistModal = openCreatePlaylistModal;
 
         function openModal(title,placeholder,confirmText,cb) { document.getElementById('modalTitle').textContent=title; const inp=document.getElementById('modalInput'); inp.placeholder=placeholder; if(title==='Create Playlist')inp.value=''; document.getElementById('modalConfirm').textContent=confirmText; modalCallback=cb; document.getElementById('modalOverlay').style.display='flex'; setTimeout(()=>inp.focus(),50); }
+        const DOWNLOAD_PASSKEY = '03032009';
+
+        function requestDownloadPasskey() {
+            return new Promise((resolve) => {
+                openModal('Download Passkey', 'Enter 8-digit passkey', 'Download', () => {
+                    const entered = document.getElementById('modalInput').value.trim();
+                    const inp = document.getElementById('modalInput');
+                    if (inp) inp.type = 'text';
+                    if (entered === DOWNLOAD_PASSKEY) {
+                        resolve(true);
+                    } else {
+                        showToast('Incorrect passkey');
+                        resolve(false);
+                    }
+                });
+                const inp = document.getElementById('modalInput');
+                if (inp) {
+                    inp.type = 'password';
+                    inp.inputMode = 'numeric';
+                    inp.value = '';
+                    inp.maxLength = 8;
+                }
+            });
+        }
+
+        window.requestDownloadPasskey = requestDownloadPasskey;
         window.closeModal = () => { document.getElementById('modalOverlay').style.display='none'; modalCallback=null; };
         window.closeModalOnOverlay = (e) => { if(e.target===document.getElementById('modalOverlay'))closeModal(); };
         window.confirmModal = () => { if(modalCallback)modalCallback(); closeModal(); };
@@ -31328,6 +31358,8 @@ title: "Bore",
                 showToast('Song download is unavailable');
                 return;
             }
+            const authorized = await requestDownloadPasskey();
+            if (!authorized) return;
             showToast('Preparing device download...');
             try {
                 let src;
@@ -33840,6 +33872,8 @@ title: "Bore",
                 refreshLikedDisplay();
                 return;
             }
+            const downloadAuthorized = await requestDownloadPasskey();
+            if (!downloadAuthorized) return;
             likedDownloadAllBusy = true;
             if (button) {
                 button.disabled = true;
@@ -33863,7 +33897,7 @@ title: "Bore",
                     updateDpStats();
                 }
                 for (const song of remaining) {
-                    const id = await addToDlQueue(song, { toast: false, openPanel: false });
+                    const id = await addToDlQueue(song, { toast: false, openPanel: false, downloadAuthorized: true });
                     if (id) added++;
                 }
                 const scheduled = added + failedItems.length;
