@@ -20853,9 +20853,8 @@
             flex: 0 0 44px;
             width: 44px;
             height: 44px;
-            border: 1px solid rgba(200, 245, 66, .62);
+            border: 1px solid rgba(255, 255, 255, .12);
             border-radius: 50%;
-            box-shadow: 0 0 0 2px rgba(200, 245, 66, .1), 0 0 15px rgba(151, 204, 34, .22);
         }
 
         .playlist-song-row .current-song-vinyl {
@@ -20876,25 +20875,12 @@
             border: 0;
             border-radius: 50%;
             object-fit: cover;
-            animation: current-song-record-spin 5s linear infinite;
+            animation: none;
         }
 
         .current-song-vinyl::before,
         .current-song-vinyl::after {
-            content: '';
-            position: absolute;
-            z-index: 2;
-            inset: 1px;
-            border: 1px solid rgba(200, 245, 66, .8);
-            border-radius: 50%;
-            pointer-events: none;
-            opacity: 0;
-            transform: scale(.62);
-            animation: current-song-record-ripple 2.4s ease-out infinite;
-        }
-
-        .current-song-vinyl::after {
-            animation-delay: -1.2s;
+            content: none;
         }
 
         .current-song-vinyl-center {
@@ -20906,35 +20892,25 @@
             height: 8px;
             border: 1px solid rgba(239, 255, 174, .9);
             border-radius: 50%;
-            background: radial-gradient(circle, #efffae 0 1px, #a9d92b 1.5px 3px, #111 3.5px);
-            box-shadow: 0 0 0 2px rgba(0, 0, 0, .72), 0 0 9px rgba(200, 245, 66, .72);
+            background: radial-gradient(circle, #efffae 0 1px, #c8f542 1.5px 3px, #111 3.5px);
             transform: translate(-50%, -50%);
             pointer-events: none;
         }
 
         .eq-bars {
-            position: relative;
-            display: block;
-            width: 18px;
-            height: 18px;
-            border: 1.5px solid rgba(200, 245, 66, .3);
-            border-top-color: #efffae;
-            border-right-color: #c8f542;
-            border-radius: 50%;
-            animation: current-song-indicator-spin 1.1s linear infinite;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 2px;
+            width: 16px;
+            height: 14px;
+            border: 0;
+            border-radius: 0;
+            animation: none;
         }
 
         .eq-bars::before {
-            content: '';
-            position: absolute;
-            top: -2px;
-            left: 50%;
-            width: 4px;
-            height: 4px;
-            border-radius: 50%;
-            background: #efffae;
-            box-shadow: 0 0 7px rgba(200, 245, 66, .9);
-            transform: translateX(-50%);
+            content: none;
         }
 
         .eq-bars::after {
@@ -20942,30 +20918,11 @@
         }
 
         .eq-bar {
-            display: none;
-        }
-
-        @keyframes current-song-record-spin {
-            to {
-                transform: rotate(360deg);
-            }
-        }
-
-        @keyframes current-song-record-ripple {
-            0% {
-                opacity: .85;
-                transform: scale(.64);
-            }
-            100% {
-                opacity: 0;
-                transform: scale(1.08);
-            }
-        }
-
-        @keyframes current-song-indicator-spin {
-            to {
-                transform: rotate(360deg);
-            }
+            display: block;
+            width: 3px;
+            background: #c8f542;
+            border-radius: 2px;
+            animation: eq .6s ease-in-out infinite alternate;
         }
 
         @media (max-width: 768px) {
@@ -27894,32 +27851,16 @@ title: "Bore",
             const downloading = deps.isDownloadPending(song.file);
             const rowArtist = song.artistName || song.artist || artistName || '';
             const artworkImg = `<img src="${deps.escH(song.poster)}" onerror="this.style.background='#282828'" loading="lazy">`;
-            const artwork = playing ? `<span class="current-song-vinyl" aria-hidden="true">${artworkImg}<span class="current-song-vinyl-center"></span></span>` : artworkImg;
+            const artwork = artworkImg;
             return `<div class="song-row${playing?' playing':''}${unavailable?' unavailable':''}" id="row_${i}" data-file="${deps.escH(song.file)}" aria-disabled="${unavailable}" onclick="playSong(${i},true)"><div class="song-num">${playing?'<div class="eq-bars"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>':i+1}</div><div class="song-row-info">${artwork}<div class="song-row-text"><h4>${deps.songTitleHTML(song)}${unavailable?'<span class="song-unavailable-badge">Coming soon</span>':''}</h4><p>${deps.escH(rowArtist)}</p></div></div><div class="song-actions"><button class="like-btn${liked?' liked':''}" data-like-file="${deps.escH(song.file)}" onclick="event.stopPropagation();toggleLike('${deps.escA(song.file)}',${i})" title="${liked?'Unlike':'Like'}" aria-label="${liked?'Unlike':'Like'} ${deps.escH(song.title || 'song')}">${liked?deps.uiIcon('heart'):deps.uiIcon('heart-off')}</button><button class="dl-btn${downloaded?' downloaded':''}${downloading?' downloading':''}" data-download-file="${deps.escH(song.file)}" onclick="event.stopPropagation();handleDlBtn(this,'${deps.escA(song.file)}')" title="${unavailable?'Coming soon':downloaded?'Remove offline download':downloading?'Download in progress':'Download song'}" aria-label="${unavailable?'Coming soon':downloaded?'Remove offline download':downloading?'Download in progress':'Download'} ${deps.escH(song.title || 'song')}"${unavailable?' disabled':''}>${deps.uiIcon(downloaded?'check':downloading?'loader-circle':'download')}</button><button class="song-more-btn" onclick="event.stopPropagation();showSongRowActionsMenu(event,'${deps.escA(song.file)}',${i})" title="More options">${deps.uiIcon('more-horizontal')}</button></div></div>`;
         }
 
         function syncCurrentSongArtwork(row, infoSelector, isPlaying) {
             const info = row.querySelector(infoSelector);
             if (!info) return;
-            let vinyl = null;
-            let image = null;
-            for (const child of info.children) {
-                if (child.classList.contains('current-song-vinyl')) vinyl = child;
-                if (child.tagName === 'IMG') image = child;
-            }
-            if (isPlaying) {
-                if (vinyl || !image) return;
-                vinyl = document.createElement('span');
-                vinyl.className = 'current-song-vinyl';
-                vinyl.setAttribute('aria-hidden', 'true');
-                const center = document.createElement('span');
-                center.className = 'current-song-vinyl-center';
-                info.insertBefore(vinyl, image);
-                vinyl.append(image, center);
-                return;
-            }
+            const vinyl = info.querySelector('.current-song-vinyl');
             if (!vinyl) return;
-            image = vinyl.querySelector('img');
+            const image = vinyl.querySelector('img');
             if (image) info.insertBefore(image, vinyl);
             vinyl.remove();
         }
@@ -30308,25 +30249,9 @@ title: "Bore",
         function syncCurrentSongArtwork(row, infoSelector, isPlaying) {
             const info = row.querySelector(infoSelector);
             if (!info) return;
-            let vinyl = null;
-            let image = null;
-            for (const child of info.children) {
-                if (child.classList.contains('current-song-vinyl')) vinyl = child;
-                if (child.tagName === 'IMG') image = child;
-            }
-            if (isPlaying) {
-                if (vinyl || !image) return;
-                vinyl = document.createElement('span');
-                vinyl.className = 'current-song-vinyl';
-                vinyl.setAttribute('aria-hidden', 'true');
-                const center = document.createElement('span');
-                center.className = 'current-song-vinyl-center';
-                info.insertBefore(vinyl, image);
-                vinyl.append(image, center);
-                return;
-            }
+            const vinyl = info.querySelector('.current-song-vinyl');
             if (!vinyl) return;
-            image = vinyl.querySelector('img');
+            const image = vinyl.querySelector('img');
             if (image) info.insertBefore(image, vinyl);
             vinyl.remove();
         }
@@ -31097,7 +31022,7 @@ title: "Bore",
             const downloading = isDownloadPending(song.file);
             const canDrag = currentPlaylistSortType === 'custom';
             const artworkImg = `<img src="${escH(song.poster)}" onerror="this.style.background='#282828'">`;
-            const artwork = playing ? `<span class="current-song-vinyl" aria-hidden="true">${artworkImg}<span class="current-song-vinyl-center"></span></span>` : artworkImg;
+            const artwork = artworkImg;
             return `<div class="playlist-song-row${playing?' playing':''}" data-file="${escH(song.file)}" draggable="${canDrag ? 'true' : 'false'}" onclick="playFromPlaylist('${escA(plId)}',${i})"><div class="ps-num">${playlistIndexContent(i, playing)}</div><div class="ps-info">${artwork}<div class="ps-text"><h4>${songTitleHTML(song)}</h4><p>${escH(song.artistName||song.artist||'')}</p></div></div><div class="ps-actions"><button class="ps-icon-btn${liked?' liked':''}" data-like-file="${escH(song.file)}" title="${liked?'Unlike':'Like'}" onclick="event.stopPropagation();togglePlaylistLike('${escA(plId)}','${escA(song.file)}')">${liked?uiIcon('heart'):uiIcon('heart-off')}</button><button class="ps-icon-btn${downloaded?' downloaded':''}${downloading?' downloading':''}" data-download-file="${escH(song.file)}" title="${downloaded?'Remove offline download':downloading?'Download in progress':'Download song'}" onclick="event.stopPropagation();handleDlBtn(this,'${escA(song.file)}')">${uiIcon(downloaded?'check':downloading?'loader-circle':'download')}</button><button class="ps-icon-btn" title="More options" onclick="event.stopPropagation();showSongRowActionsMenu(event,'${escA(song.file)}')">${uiIcon('more-horizontal')}</button></div></div>`;
         }
 
@@ -33870,7 +33795,7 @@ title: "Bore",
             const downloaded = isDownloaded(song.file);
             const downloading = isDownloadPending(song.file);
             const artworkImg = `<img src="${escH(song.poster)}" onerror="this.style.background='#282828'" loading="lazy">`;
-            const artwork = playing ? `<span class="current-song-vinyl" aria-hidden="true">${artworkImg}<span class="current-song-vinyl-center"></span></span>` : artworkImg;
+            const artwork = artworkImg;
             if (!compact) {
                 return `<div class="song-row${playing ? ' playing' : ''}" data-liked-row="1" data-file="${escH(song.file)}" onclick="playLikedSong(${i})"><div class="song-num">${playing ? '<div class="eq-bars"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>' : i + 1}</div><div class="song-row-info">${artwork}<div class="song-row-text"><h4>${songTitleHTML(song)}</h4><p>${escH(song.artistName || song.artist || '')}</p></div></div><div class="song-actions"><button class="like-btn${liked ? ' liked' : ''}" data-like-file="${escH(song.file)}" onclick="event.stopPropagation();toggleLikeFav('${escA(song.file)}')" title="${liked ? 'Unlike' : 'Like'}">${liked ? uiIcon('heart') : uiIcon('heart-off')}</button><button class="dl-btn${downloaded?' downloaded':''}${downloading?' downloading':''}" data-download-file="${escH(song.file)}" onclick="event.stopPropagation();handleDlBtn(this,'${escA(song.file)}')" title="${downloaded?'Remove offline download':downloading?'Download in progress':'Download song'}">${uiIcon(downloaded?'check':downloading?'loader-circle':'download')}</button><button class="song-more-btn" onclick="event.stopPropagation();showSongRowActionsMenu(event,'${escA(song.file)}')" title="More options">${uiIcon('more-horizontal')}</button></div></div>`;
             }
