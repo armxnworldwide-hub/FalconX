@@ -24816,6 +24816,51 @@
             }
         }
 
+        /* One playing-row animation and highlight across every song section. */
+        .song-row.playing,
+        .playlist-song-row.playing,
+        .fav-song-row.playing {
+            background: linear-gradient(108deg, rgba(200, 245, 66, .12), rgba(19, 25, 12, .96) 48%, rgba(12, 15, 11, .99)) !important;
+            border: 1.5px solid #c8f542 !important;
+            border-color: #c8f542 !important;
+            box-shadow: inset 0 0 0 1px #c8f542, 0 0 18px rgba(200, 245, 66, .26) !important;
+        }
+
+        .song-row.playing .song-num,
+        .song-row.playing .song-row-text h4,
+        .playlist-song-row.playing .ps-num,
+        .playlist-song-row.playing .ps-text h4,
+        .fav-song-row.playing .fav-song-num,
+        .fav-song-row.playing .fav-song-text h4 {
+            color: #c8f542 !important;
+        }
+
+        .eq-bars {
+            display: flex !important;
+            align-items: flex-end !important;
+            justify-content: center !important;
+            gap: 2px !important;
+            width: 16px !important;
+            height: 14px !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            animation: none !important;
+        }
+
+        .eq-bars::before,
+        .eq-bars::after {
+            content: none !important;
+            display: none !important;
+        }
+
+        .eq-bar {
+            display: block !important;
+            width: 3px !important;
+            background: #c8f542 !important;
+            border-radius: 2px !important;
+            animation: eq .6s ease-in-out infinite alternate !important;
+        }
+
     </style>
 </head>
 
