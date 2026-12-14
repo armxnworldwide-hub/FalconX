@@ -32361,11 +32361,46 @@ title: "Bore",
             const rect = target && target.isConnected && typeof target.getBoundingClientRect === 'function'
                 ? target.getBoundingClientRect()
                 : fallbackRect;
-            const resolved = resolveSongForRow(fileId);
-            const song = resolved || (Number.isInteger(rowIdx) && currentSongs[rowIdx] ? currentSongs[rowIdx] : null);
-            if (!song) return;
+            const bulkMode = Array.isArray(fileId);
+            const selectedSongs = bulkMode
+                ? fileId.map((id) => findSongInLibraryByFile(id)?.song).filter(Boolean)
+                : [];
+            const resolved = bulkMode ? null : resolveSongForRow(fileId);
+            const song = bulkMode ? null : (resolved || (Number.isInteger(rowIdx) && currentSongs[rowIdx] ? currentSongs[rowIdx] : null));
+            if (!bulkMode && !song) return;
+            if (bulkMode && !selectedSongs.length) return;
 
-            const artistName = song.artistName || (currentArtistKey ? getArtistDisplayNameByKey(currentArtistKey) : '');
+            const artistName = bulkMode ? `${selectedSongs.length} selected song${selectedSongs.length === 1 ? '' : 's'}` : (song.artistName || (currentArtistKey ? getArtistDisplayNameByKey(currentArtistKey) : ''));
+            const bulkFileIds = bulkMode ? [...fileId] : [];
+            const addSelectedToPlaylist = (plId) => {
+                const playlist = playlists[plId];
+                if (!playlist) return;
+                let added = 0;
+                bulkFileIds.forEach((id) => {
+                    if (playlistContainsSong(plId, id)) return;
+                    const found = findSongInLibraryByFile(id);
+                    if (!found) return;
+                    const songArtist = found.artistName || found.song.artistName || found.song.artist || '';
+                    const payload = normalizeSongForSorting({
+                        ...found.song,
+                        artistName: songArtist,
+                        artist: songArtist,
+                        addedAt: Date.now()
+                    }, 0, { scope: 'playlist', artistName: songArtist });
+                    delete payload.__baseIndex;
+                    delete payload.likedAt;
+                    delete payload.downloadedAt;
+                    playlist.songs.push(payload);
+                    added++;
+                });
+                if (added) {
+                    savePlaylists();
+                    showToast(`${added} song${added === 1 ? '' : 's'} added to "${playlist.name}"`);
+                    cancelBulkSelection();
+                } else {
+                    showToast('All selected songs are already in this playlist');
+                }
+            };
             const ids = Object.keys(playlists);
             const isMobile = window.matchMedia('(max-width: 768px)').matches;
             closeDropdown();
@@ -32388,7 +32423,7 @@ title: "Bore",
                         <div class="playlist-picker-track">
                             <span class="playlist-picker-track-icon">${uiIcon('music')}</span>
                             <span class="playlist-picker-track-copy">
-                                <strong>${escH(song.title || 'Unknown track')}</strong>
+                                <strong>${escH(bulkMode ? `${selectedSongs.length} selected song${selectedSongs.length === 1 ? '' : 's'}` : (song.title || 'Unknown track'))}</strong>
                                 <small>${escH(artistName || 'Unknown artist')}</small>
                             </span>
                         </div>
@@ -32415,11 +32450,13 @@ title: "Bore",
                 dd.querySelector('.playlist-picker-close').addEventListener('click', closeDropdown);
                 dd.querySelector('.playlist-picker-create').addEventListener('click', () => {
                     closeDropdown();
-                    openCreatePlaylistModal();
+                    if (bulkMode) window.createPlaylistFromBulkSelection();
+                    else openCreatePlaylistModal();
                 });
                 dd.querySelectorAll('[data-playlist-id]').forEach((button) => {
                     button.addEventListener('click', () => {
-                        addSongToPlaylistById(song, artistName, button.dataset.playlistId);
+                        if (bulkMode) addSelectedToPlaylist(button.dataset.playlistId);
+                        else addSongToPlaylistById(song, artistName, button.dataset.playlistId);
                         closeDropdown();
                     });
                 });
@@ -32457,11 +32494,13 @@ title: "Bore",
                     : '<div class="no-playlists">No playlists yet.</div>');
             dd.querySelector('[data-create-playlist]').addEventListener('click', () => {
                 closeDropdown();
-                openCreatePlaylistModal();
+                if (bulkMode) window.createPlaylistFromBulkSelection();
+                else openCreatePlaylistModal();
             });
             dd.querySelectorAll('[data-playlist-id]').forEach((button) => {
                 button.addEventListener('click', () => {
-                    addSongToPlaylistById(song, artistName, button.dataset.playlistId);
+                    if (bulkMode) addSelectedToPlaylist(button.dataset.playlistId);
+                    else addSongToPlaylistById(song, artistName, button.dataset.playlistId);
                     closeDropdown();
                 });
             });
@@ -33340,7 +33379,7 @@ title: "Bore",
                 toolbar.innerHTML = `
                     <span class="bulk-selection-count" id="bulkSelectionCount">0 selected</span>
                     <div class="bulk-selection-actions">
-                        <button class="bulk-selection-action" type="button" onclick="createPlaylistFromBulkSelection()">${uiIcon('folder-plus')}<span>New Playlist</span></button>
+                        <button class="bulk-selection-action" type="button" onclick="openBulkPlaylistPicker(event)">${uiIcon('folder-plus')}<span>Add to Playlist</span></button>
                         <button class="bulk-selection-cancel" type="button" onclick="cancelBulkSelection()" aria-label="Cancel selection">${uiIcon('x')}</button>
                     </div>`;
                 document.body.appendChild(toolbar);
@@ -33387,6 +33426,16 @@ title: "Bore",
                 bulkSelectionState.suppressNextClick = true;
                 refreshBulkSelectionToolbar();
                 if (navigator.vibrate) navigator.vibrate(35);
+            };
+
+            window.openBulkPlaylistPicker = (event) => {
+                if (!bulkSelectionState.files.size) return;
+                showAddToPlaylistMenu({
+                    stopPropagation() {},
+                    preventDefault() {},
+                    target: event?.currentTarget || event?.target,
+                    currentTarget: event?.currentTarget || event?.target
+                }, Array.from(bulkSelectionState.files), null);
             };
 
             window.createPlaylistFromBulkSelection = () => {
