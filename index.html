@@ -19864,7 +19864,9 @@
         }
 
         .playlist-library-shelf-controls,
-        .playlist-view-toggle {
+        .playlist-view-toggle,
+        .artist-view-controls,
+        .artist-view-toggle {
             display: inline-flex;
             align-items: center;
         }
@@ -19874,7 +19876,8 @@
             gap: 9px;
         }
 
-        .playlist-view-toggle {
+        .playlist-view-toggle,
+        .artist-view-toggle {
             gap: 2px;
             padding: 3px;
             border: 1px solid var(--border);
@@ -19882,7 +19885,8 @@
             background: rgba(255, 255, 255, .035);
         }
 
-        .playlist-view-option {
+        .playlist-view-option,
+        .artist-view-option {
             width: 32px;
             height: 32px;
             display: inline-flex;
@@ -19897,12 +19901,15 @@
         }
 
         .playlist-view-option:hover,
-        .playlist-view-option.is-active {
+        .playlist-view-option.is-active,
+        .artist-view-option:hover,
+        .artist-view-option.is-active {
             color: var(--accent);
             background: rgba(215, 183, 101, .12);
         }
 
-        .playlist-view-option .lucide {
+        .playlist-view-option .lucide,
+        .artist-view-option .lucide {
             width: 16px;
             height: 16px;
         }
@@ -23612,6 +23619,86 @@
             .fx-home-v2 .home-artists .artists-grid {
                 grid-template-columns: repeat(3, minmax(0, 1fr));
                 gap: 7px;
+            }
+        }
+
+        .artist-view-controls {
+            flex: 0 0 auto;
+            gap: 9px;
+        }
+
+        .fx-home-v2 .home-artists .artists-grid.is-list {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            width: 100%;
+            max-width: none;
+            overflow: visible;
+            gap: 9px;
+        }
+
+        .fx-home-v2 .home-artists .artists-grid.is-list .hx-artist-card {
+            height: auto;
+            width: 100%;
+            box-sizing: border-box;
+            min-height: 88px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 10px 14px;
+            border-radius: 15px;
+        }
+
+        .fx-home-v2 .home-artists .artists-grid.is-list .artist-card-img-wrap {
+            width: 68px;
+            height: 68px;
+            flex: 0 0 68px;
+            margin: 0;
+        }
+
+        .fx-home-v2 .home-artists .artists-grid.is-list .artist-card-name {
+            min-height: 0;
+            margin: 0;
+            text-align: left;
+            font-size: .9rem;
+            line-height: 1.25;
+            white-space: normal;
+            flex: 1 1 auto;
+            min-width: 0;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
+        }
+
+        .fx-home-v2 .home-artists .artists-grid.is-list .artist-card-count {
+            margin: 0;
+            text-align: right;
+            font-size: .68rem;
+            flex: 0 0 auto;
+            margin-left: auto;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 768px) {
+            .fx-home-v2 .home-artists .artists-grid.is-list .hx-artist-card {
+                gap: 11px;
+                min-height: 72px;
+                padding: 8px 10px;
+            }
+
+            .fx-home-v2 .home-artists .artists-grid.is-list .artist-card-img-wrap {
+                width: 54px;
+                height: 54px;
+                flex-basis: 54px;
+            }
+
+            .fx-home-v2 .home-artists .artists-grid.is-list .artist-card-name {
+                font-size: .76rem;
+            }
+
+            .fx-home-v2 .home-artists .artists-grid.is-list .artist-card-count {
+                font-size: .58rem;
             }
         }
 
@@ -27936,8 +28023,8 @@ title: "Bore",
                     <div class="home-album-grid home-rail">${albumGroups.map((album) => albumCardHTML(album)).join('') || '<div class="home-empty-note">No albums available.</div>'}</div>
                 </section>
                 <section class="home-section home-artists">
-                    <div class="home-section-headline"><div><div class="home-section-kicker">${deps.uiIcon('users')}<span>Spotlight</span></div><div class="home-section-title">Popular Artists</div></div><div class="home-section-meta">${keys.length} Artists</div></div>
-                    <div class="artists-grid">
+                    <div class="home-section-headline"><div><div class="home-section-kicker">${deps.uiIcon('users')}<span>Spotlight</span></div><div class="home-section-title">Popular Artists</div></div><div class="artist-view-controls"><div class="artist-view-toggle" role="group" aria-label="Artist view"><button class="artist-view-option${getArtistViewMode() === 'grid' ? ' is-active' : ''}" type="button" data-artist-view-mode="grid" aria-label="Show artists as cards" aria-pressed="${getArtistViewMode() === 'grid'}" title="Cards" onclick="setArtistViewMode('grid')">${deps.uiIcon('layout-grid')}</button><button class="artist-view-option${getArtistViewMode() === 'list' ? ' is-active' : ''}" type="button" data-artist-view-mode="list" aria-label="Show artists as rows" aria-pressed="${getArtistViewMode() === 'list'}" title="List" onclick="setArtistViewMode('list')">${deps.uiIcon('list')}</button></div><div class="home-section-meta">${keys.length} Artists</div></div></div>
+                    <div class="artists-grid${getArtistViewMode() === 'list' ? ' is-list' : ''}">
                         ${keys.map((key) => artistCardHTML(key, artistEntryByKey)).join('')}
                     </div>
                 </section>
@@ -30514,6 +30601,31 @@ title: "Bore",
             if (grid) grid.classList.toggle('is-list', nextMode === 'list');
             document.querySelectorAll('[data-playlist-view-mode]').forEach((button) => {
                 const isActive = button.dataset.playlistViewMode === nextMode;
+                button.classList.toggle('is-active', isActive);
+                button.setAttribute('aria-pressed', String(isActive));
+            });
+        }
+
+        function getArtistViewMode() {
+            return localStorage.getItem('falcon_artist_view_mode') === 'list' ? 'list' : 'grid';
+        }
+
+        function setArtistViewMode(mode) {
+            const nextMode = mode === 'list' ? 'list' : 'grid';
+            localStorage.setItem('falcon_artist_view_mode', nextMode);
+            const grid = document.querySelector('.home-artists .artists-grid');
+            if (grid) {
+                grid.classList.toggle('is-list', nextMode === 'list');
+                grid.scrollLeft = 0;
+                grid.scrollTop = 0;
+                requestAnimationFrame(() => {
+                    if (!grid.isConnected) return;
+                    grid.scrollLeft = 0;
+                    grid.scrollTop = 0;
+                });
+            }
+            document.querySelectorAll('[data-artist-view-mode]').forEach((button) => {
+                const isActive = button.dataset.artistViewMode === nextMode;
                 button.classList.toggle('is-active', isActive);
                 button.setAttribute('aria-pressed', String(isActive));
             });
@@ -36886,7 +36998,7 @@ title: "Bore",
         }
 
         window.playSong = playSong; window.next = next; window.previous = previous; window.togglePlay = togglePlay; window.toggleShuffle = toggleShuffle; window.toggleRepeat = toggleRepeat; window.toggleMute = toggleMute;
-        window.toggleQueuePanel = toggleQueuePanel; window.addToQueue = addToQueue; window.openArtist = openArtist; window.loadArtists = loadArtists; window.showLikedSongs = showLikedSongs; window.showDownloads = showDownloads; window.showPlaylists = showPlaylists; window.setPlaylistViewMode = setPlaylistViewMode; window.refreshLikedDisplay = refreshLikedDisplay;
+        window.toggleQueuePanel = toggleQueuePanel; window.addToQueue = addToQueue; window.openArtist = openArtist; window.loadArtists = loadArtists; window.showLikedSongs = showLikedSongs; window.showDownloads = showDownloads; window.showPlaylists = showPlaylists; window.setPlaylistViewMode = setPlaylistViewMode; window.setArtistViewMode = setArtistViewMode; window.refreshLikedDisplay = refreshLikedDisplay;
         window.playArtist = playArtist; window.shuffleArtist = shuffleArtist; window.toggleLike = toggleLike; window.globalSearch = globalSearch; window.desktopHeaderSearch = desktopHeaderSearch; window.clearSearch = clearSearch; window.clearDesktopSearch = clearDesktopSearch; window.toggleEqPanel = () => renderAudioPage(); window.setEqMode = (mode) => applyAudioPreset(mode.charAt(0).toUpperCase() + mode.slice(1));
         window.renderStatsPage = renderStatsPage; window.renderAudioPage = renderAudioPage; window.renderSettingsPage = renderSettingsPage; window.setVizMode = setVizMode; window.updateEffect = updateEffect; window.updateEQBand = updateEQBand; window.applyAudioPreset = applyAudioPreset; window.resetEQ = resetEQ; window.toggleEqualizer = toggleEqualizer; window.updatePreamp = updatePreamp; window.updatePan = updatePan; window.updateCompressor = updateCompressor; window.saveCustomPreset = saveCustomPreset; window.setCrossfadeSeconds = setCrossfadeSeconds; window.setCrossfadeEnabled = setCrossfadeEnabled; window.setCrossfadeCurve = setCrossfadeCurve; window.setAutoplayNext = setAutoplayNext; window.setResumePlaybackEnabled = setResumePlaybackEnabled; window.setPauseForOtherMedia = setPauseForOtherMedia; window.setPlaybackVolume = setPlaybackVolume; window.setShuffleEnabled = setShuffleEnabled; window.setRepeatEnabled = setRepeatEnabled; window.setPlaybackRate = setPlaybackRate; window.cyclePlaybackRate = cyclePlaybackRate; window.setSleepTimer = setSleepTimer; window.clearListeningHistory = clearListeningHistory;
         window.__getCloudPlaybackPreferences = () => ({
