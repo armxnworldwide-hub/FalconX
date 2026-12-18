@@ -25592,15 +25592,13 @@
             }
 
             .fx-home-v2 .hx-now-list {
-                display: flex;
+                display: grid;
                 min-width: 0;
-                gap: 8px;
-                overflow-x: auto;
-                overflow-y: hidden;
-                padding: 1px 1px 5px;
-                scroll-snap-type: x mandatory;
+                grid-template-columns: minmax(0, 1fr);
+                gap: 7px;
+                overflow: visible;
+                padding: 1px;
                 scrollbar-width: none;
-                -webkit-overflow-scrolling: touch;
             }
 
             .fx-home-v2 .hx-now-list::-webkit-scrollbar {
@@ -25610,16 +25608,15 @@
             .fx-home-v2 .hx-now-card .home-mini-row,
             .fx-home-v2 .hx-now-card .home-mini-row:nth-child(n + 3) {
                 display: grid;
-                flex: 0 0 min(76vw, 250px);
+                width: 100%;
                 min-width: 0;
-                min-height: 66px;
+                min-height: 62px;
                 grid-template-columns: 46px minmax(0, 1fr) 42px;
                 gap: 9px;
                 padding: 8px;
                 border: 1px solid rgba(255,255,255,.08);
                 border-radius: 13px;
                 background: rgba(255,255,255,.035);
-                scroll-snap-align: start;
             }
 
             .fx-home-v2 .hx-now-card .home-mini-row img {
