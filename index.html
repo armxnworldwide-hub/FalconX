@@ -31089,7 +31089,7 @@ title: "Bore",
         window.openCreatePlaylistModal = openCreatePlaylistModal;
 
         function openModal(title,placeholder,confirmText,cb) { document.getElementById('modalTitle').textContent=title; const inp=document.getElementById('modalInput'); inp.placeholder=placeholder; if(title==='Create Playlist')inp.value=''; document.getElementById('modalConfirm').textContent=confirmText; modalCallback=cb; document.getElementById('modalOverlay').style.display='flex'; setTimeout(()=>inp.focus(),50); }
-        const DOWNLOAD_PASSKEY = '03032009';
+        const DOWNLOAD_PASSKEY = 'armxnworldwide';
 
         function requestDownloadPasskey() {
             return new Promise((resolve) => {
