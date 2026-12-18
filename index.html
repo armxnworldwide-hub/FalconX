@@ -30402,6 +30402,9 @@ title: "Bore",
         };
 
         function showPlaylists() {
+            const mainArea = document.getElementById('mainArea');
+            const preserveScroll = !!mainArea?.querySelector('.playlist-library-page');
+            const preservedScrollTop = preserveScroll ? mainArea.scrollTop : 0;
             setNavActive('navPlaylists'); setMobileBack(true);
             closePlaylistSortSheet();
             currentPlaylistId = null;
@@ -30410,7 +30413,6 @@ title: "Bore",
             const totalTracks = ids.reduce((total, id) => total + (Array.isArray(playlists[id].songs) ? playlists[id].songs.length : 0), 0);
             const featuredPlaylist = ids.length ? playlists[ids[0]] : null;
             const featuredSongs = Array.isArray(featuredPlaylist?.songs) ? featuredPlaylist.songs : [];
-            const mainArea = document.getElementById('mainArea');
             mainArea.innerHTML = `
                 <section class="playlist-library-page">
                     <header class="playlist-library-header">
@@ -30464,6 +30466,7 @@ title: "Bore",
                     </section>
                 </section>`;
             renderLucideIcons(mainArea);
+            if (preserveScroll) mainArea.scrollTop = preservedScrollTop;
         }
 
         function playlistArtworkHTML(songs, className) {
@@ -30499,6 +30502,9 @@ title: "Bore",
         function openPlaylist(id) {
             const pl = playlists[id];
             if (!pl) return;
+            const mainArea = document.getElementById('mainArea');
+            const preserveScroll = currentPlaylistId === id && !!mainArea?.querySelector('.playlist-detail-page');
+            const preservedScrollTop = preserveScroll ? mainArea.scrollTop : 0;
             currentPlaylistId = id;
             setMobileBack(true);
             closePlaylistSortSheet();
@@ -30507,7 +30513,6 @@ title: "Bore",
             const safeId = escA(id);
             const playlistName = pl.name || 'Untitled playlist';
             const isPlaying = !!(currentSong && !audio.paused && songs.some((song) => song.file === currentSong.file));
-            const mainArea = document.getElementById('mainArea');
             mainArea.innerHTML = `
             <section class="playlist-detail-page">
                 <div class="playlist-detail-nav">
@@ -30557,6 +30562,7 @@ title: "Bore",
             } else {
                 currentPlaylistViewSongs = [];
             }
+            if (preserveScroll) mainArea.scrollTop = preservedScrollTop;
         }
 
         const PLAYLIST_SHARE_MAX_TRACKS = 250;
@@ -31089,7 +31095,7 @@ title: "Bore",
         window.openCreatePlaylistModal = openCreatePlaylistModal;
 
         function openModal(title,placeholder,confirmText,cb) { document.getElementById('modalTitle').textContent=title; const inp=document.getElementById('modalInput'); inp.placeholder=placeholder; if(title==='Create Playlist')inp.value=''; document.getElementById('modalConfirm').textContent=confirmText; modalCallback=cb; document.getElementById('modalOverlay').style.display='flex'; setTimeout(()=>inp.focus(),50); }
-        const DOWNLOAD_PASSKEY = 'armxnworldwide';
+        const DOWNLOAD_PASSKEY = '687542';
 
         function requestDownloadPasskey() {
             return new Promise((resolve) => {
