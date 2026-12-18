@@ -31099,7 +31099,7 @@ title: "Bore",
 
         function requestDownloadPasskey() {
             return new Promise((resolve) => {
-                openModal('Download Passkey', 'Enter 8-digit passkey', 'Download', () => {
+                openModal('Download Passkey', 'Enter 6-digit passkey', 'Download', () => {
                     const entered = document.getElementById('modalInput').value.trim();
                     const inp = document.getElementById('modalInput');
                     if (inp) inp.type = 'text';
