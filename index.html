@@ -19863,10 +19863,100 @@
             font-size: .72rem;
         }
 
+        .playlist-library-shelf-controls,
+        .playlist-view-toggle {
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .playlist-library-shelf-controls {
+            flex: 0 0 auto;
+            gap: 9px;
+        }
+
+        .playlist-view-toggle {
+            gap: 2px;
+            padding: 3px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            background: rgba(255, 255, 255, .035);
+        }
+
+        .playlist-view-option {
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 0;
+            border-radius: 8px;
+            color: var(--text2);
+            background: transparent;
+            cursor: pointer;
+            transition: color .18s ease, background .18s ease;
+        }
+
+        .playlist-view-option:hover,
+        .playlist-view-option.is-active {
+            color: var(--accent);
+            background: rgba(215, 183, 101, .12);
+        }
+
+        .playlist-view-option .lucide {
+            width: 16px;
+            height: 16px;
+        }
+
         .playlist-collection-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(208px, 1fr));
             gap: 16px;
+        }
+
+        .playlist-collection-grid.is-list {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 10px;
+        }
+
+        .playlist-collection-grid.is-list .playlist-collection-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 11px 14px;
+            border-radius: 15px;
+        }
+
+        .playlist-collection-grid.is-list .playlist-collection-card:hover {
+            transform: translateY(-1px);
+        }
+
+        .playlist-collection-grid.is-list .playlist-collection-open {
+            min-width: 0;
+            flex: 1 1 auto;
+            display: grid;
+            grid-template-columns: 68px minmax(0, 1fr);
+            align-items: center;
+            gap: 13px;
+        }
+
+        .playlist-collection-grid.is-list .playlist-collection-art {
+            width: 68px;
+            aspect-ratio: 1;
+            border-radius: 10px;
+        }
+
+        .playlist-collection-grid.is-list .playlist-collection-copy {
+            padding: 0;
+        }
+
+        .playlist-collection-grid.is-list .playlist-collection-title .title-text {
+            font-size: .9rem;
+        }
+
+        .playlist-collection-grid.is-list .playlist-collection-actions {
+            flex: 0 0 auto;
+            min-height: 0;
+            padding: 0;
         }
 
         .playlist-collection-card {
@@ -30399,6 +30489,22 @@ title: "Bore",
             });
         }
 
+        function getPlaylistViewMode() {
+            return localStorage.getItem('falcon_playlist_view_mode') === 'list' ? 'list' : 'grid';
+        }
+
+        function setPlaylistViewMode(mode) {
+            const nextMode = mode === 'list' ? 'list' : 'grid';
+            localStorage.setItem('falcon_playlist_view_mode', nextMode);
+            const grid = document.querySelector('.playlist-collection-grid');
+            if (grid) grid.classList.toggle('is-list', nextMode === 'list');
+            document.querySelectorAll('[data-playlist-view-mode]').forEach((button) => {
+                const isActive = button.dataset.playlistViewMode === nextMode;
+                button.classList.toggle('is-active', isActive);
+                button.setAttribute('aria-pressed', String(isActive));
+            });
+        }
+
         window.togglePlaylistSortSheet = () => {
             toggleSortSheet('playlist');
         };
@@ -30457,10 +30563,16 @@ title: "Bore",
                                 <h2 id="playlistLibraryTitle">Your collections</h2>
                                 <p>${ids.length ? 'Pick up right where the mood takes you.' : 'Your next favorite mix starts with one song.'}</p>
                             </div>
-                            <span class="playlist-library-count">${ids.length} total</span>
+                            <div class="playlist-library-shelf-controls">
+                                <div class="playlist-view-toggle" role="group" aria-label="Playlist view">
+                                    <button class="playlist-view-option${getPlaylistViewMode() === 'grid' ? ' is-active' : ''}" type="button" data-playlist-view-mode="grid" aria-label="Show playlists as cards" aria-pressed="${getPlaylistViewMode() === 'grid'}" title="Cards" onclick="setPlaylistViewMode('grid')">${uiIcon('layout-grid')}</button>
+                                    <button class="playlist-view-option${getPlaylistViewMode() === 'list' ? ' is-active' : ''}" type="button" data-playlist-view-mode="list" aria-label="Show playlists as rows" aria-pressed="${getPlaylistViewMode() === 'list'}" title="List" onclick="setPlaylistViewMode('list')">${uiIcon('list')}</button>
+                                </div>
+                                <span class="playlist-library-count">${ids.length} total</span>
+                            </div>
                         </div>
                         ${ids.length
-                            ? `<div class="playlist-collection-grid">${ids.map((id) => playlistCardHTML(id)).join('')}</div>`
+                            ? `<div class="playlist-collection-grid${getPlaylistViewMode() === 'list' ? ' is-list' : ''}">${ids.map((id) => playlistCardHTML(id)).join('')}</div>`
                             : `<div class="playlist-library-empty">
                                     <div class="playlist-library-empty-art" aria-hidden="true">${uiIcon('disc-3')}</div>
                                     <div>
@@ -36760,7 +36872,7 @@ title: "Bore",
         }
 
         window.playSong = playSong; window.next = next; window.previous = previous; window.togglePlay = togglePlay; window.toggleShuffle = toggleShuffle; window.toggleRepeat = toggleRepeat; window.toggleMute = toggleMute;
-        window.toggleQueuePanel = toggleQueuePanel; window.addToQueue = addToQueue; window.openArtist = openArtist; window.loadArtists = loadArtists; window.showLikedSongs = showLikedSongs; window.showDownloads = showDownloads; window.showPlaylists = showPlaylists; window.refreshLikedDisplay = refreshLikedDisplay;
+        window.toggleQueuePanel = toggleQueuePanel; window.addToQueue = addToQueue; window.openArtist = openArtist; window.loadArtists = loadArtists; window.showLikedSongs = showLikedSongs; window.showDownloads = showDownloads; window.showPlaylists = showPlaylists; window.setPlaylistViewMode = setPlaylistViewMode; window.refreshLikedDisplay = refreshLikedDisplay;
         window.playArtist = playArtist; window.shuffleArtist = shuffleArtist; window.toggleLike = toggleLike; window.globalSearch = globalSearch; window.desktopHeaderSearch = desktopHeaderSearch; window.clearSearch = clearSearch; window.clearDesktopSearch = clearDesktopSearch; window.toggleEqPanel = () => renderAudioPage(); window.setEqMode = (mode) => applyAudioPreset(mode.charAt(0).toUpperCase() + mode.slice(1));
         window.renderStatsPage = renderStatsPage; window.renderAudioPage = renderAudioPage; window.renderSettingsPage = renderSettingsPage; window.setVizMode = setVizMode; window.updateEffect = updateEffect; window.updateEQBand = updateEQBand; window.applyAudioPreset = applyAudioPreset; window.resetEQ = resetEQ; window.toggleEqualizer = toggleEqualizer; window.updatePreamp = updatePreamp; window.updatePan = updatePan; window.updateCompressor = updateCompressor; window.saveCustomPreset = saveCustomPreset; window.setCrossfadeSeconds = setCrossfadeSeconds; window.setCrossfadeEnabled = setCrossfadeEnabled; window.setCrossfadeCurve = setCrossfadeCurve; window.setAutoplayNext = setAutoplayNext; window.setResumePlaybackEnabled = setResumePlaybackEnabled; window.setPauseForOtherMedia = setPauseForOtherMedia; window.setPlaybackVolume = setPlaybackVolume; window.setShuffleEnabled = setShuffleEnabled; window.setRepeatEnabled = setRepeatEnabled; window.setPlaybackRate = setPlaybackRate; window.cyclePlaybackRate = cyclePlaybackRate; window.setSleepTimer = setSleepTimer; window.clearListeningHistory = clearListeningHistory;
         window.__getCloudPlaybackPreferences = () => ({
