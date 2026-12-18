@@ -31718,6 +31718,10 @@ title: "Bore",
             return localStorage.getItem('eq_resume_playback') !== 'false';
         }
 
+        function isPauseForOtherMediaEnabled() {
+            return localStorage.getItem('eq_pause_for_other_media') !== 'false';
+        }
+
         function getPlaybackVolume() {
             const value = parseFloat(volumeSlider?.value || audio?.volume || '1');
             return Math.max(0, Math.min(1, Number.isFinite(value) ? value : 1));
@@ -31727,12 +31731,14 @@ title: "Bore",
             const states = {
                 autoplay: isAutoplayNextEnabled(),
                 resume: isResumePlaybackEnabled(),
+                otherMedia: isPauseForOtherMediaEnabled(),
                 shuffle: isShuffle,
                 repeat: isRepeat
             };
             const handlers = {
                 autoplay: 'setAutoplayNext',
                 resume: 'setResumePlaybackEnabled',
+                otherMedia: 'setPauseForOtherMedia',
                 shuffle: 'setShuffleEnabled',
                 repeat: 'setRepeatEnabled'
             };
@@ -31793,6 +31799,13 @@ title: "Bore",
             localStorage.setItem('eq_resume_playback', String(nextValue));
             if (nextValue) savePlaybackMemory();
             else localStorage.removeItem('eq_last_song');
+            updatePlaybackSettingsUI();
+            notifyCloudStateChange('playbackPreferences');
+        }
+
+        function setPauseForOtherMedia(enabled) {
+            localStorage.setItem('eq_pause_for_other_media', String(!!enabled));
+            syncMediaFocusPlayback('media-focus-setting');
             updatePlaybackSettingsUI();
             notifyCloudStateChange('playbackPreferences');
         }
@@ -31915,7 +31928,8 @@ title: "Bore",
         }
 
         function ensureAudioPlayback(reason = 'resume') {
-            if (!currentSong || !playbackIntended || pageFrozen || hasCompetingMediaPlayback()) return;
+            if (!currentSong || !playbackIntended || pageFrozen) return;
+            if (isPauseForOtherMediaEnabled() && (document.hidden || hasCompetingMediaPlayback())) return;
             if (!audio.paused || audio.ended) return;
             audio.play().then(() => {
                 resumeAudioContext(reason);
@@ -31947,7 +31961,30 @@ title: "Bore",
             );
         }
 
+        function syncMediaFocusPlayback(reason = 'media-focus') {
+            if (!isPauseForOtherMediaEnabled()) {
+                const wasPausedForMedia = mediaFocusPaused;
+                mediaFocusPaused = false;
+                if (wasPausedForMedia) ensureAudioPlayback(reason);
+                return;
+            }
+
+            if (document.hidden || hasCompetingMediaPlayback()) {
+                if (currentSong && playbackIntended && !audio.paused) {
+                    mediaFocusPaused = true;
+                    audio.pause();
+                }
+                return;
+            }
+
+            if (mediaFocusPaused) {
+                mediaFocusPaused = false;
+                ensureAudioPlayback(reason);
+            }
+        }
+
         function handleCompetingMediaPlayback(event) {
+            if (!isPauseForOtherMediaEnabled()) return;
             const media = event.target;
             if (!(media instanceof HTMLMediaElement) || media === audio || media === audioFade) return;
 
@@ -31958,10 +31995,7 @@ title: "Bore",
                 return;
             }
 
-            if (!hasCompetingMediaPlayback() && mediaFocusPaused) {
-                mediaFocusPaused = false;
-                ensureAudioPlayback('media-focus');
-            }
+            syncMediaFocusPlayback('media-focus');
         }
 
         function scheduleIOSStallRecovery(reason = 'stall') {
@@ -35945,7 +35979,7 @@ title: "Bore",
         audio.addEventListener('play',()=>{ 
             window.clearTimeout(iosStallRecoveryTimer);
             clearPlaybackResumeRetries();
-            if (hasCompetingMediaPlayback()) {
+            if (isPauseForOtherMediaEnabled() && hasCompetingMediaPlayback()) {
                 mediaFocusPaused = true;
                 audio.pause();
                 return;
@@ -36035,6 +36069,7 @@ title: "Bore",
         window.addEventListener('beforeunload',()=>savePlaybackMemory());
         document.addEventListener('visibilitychange', () => {
             if (!document.hidden) pageFrozen = false;
+            syncMediaFocusPlayback(document.hidden ? 'media-focus-hidden' : 'media-focus-visible');
             if (!audio.paused) resumeAudioContext(document.hidden ? 'background' : 'visibilitychange');
             if (document.hidden) {
                 stopVisualizerLoop();
@@ -36049,6 +36084,7 @@ title: "Bore",
         });
         window.addEventListener('pageshow', () => {
             pageFrozen = false;
+            syncMediaFocusPlayback('media-focus-pageshow');
             if (!audio.paused) resumeAudioContext('pageshow');
             if (fullPlayerOpen) startVisualizerLoop();
             schedulePlaybackResume('pageshow');
@@ -36060,6 +36096,7 @@ title: "Bore",
         });
         document.addEventListener('resume', () => {
             pageFrozen = false;
+            syncMediaFocusPlayback('media-focus-resume');
             if (!audio.paused) resumeAudioContext('resume');
             if (fullPlayerOpen) startVisualizerLoop();
             schedulePlaybackResume('resume');
@@ -36462,6 +36499,16 @@ title: "Bore",
                         <div class="crossfade-divider"></div>
 
                         <div class="crossfade-setting-row">
+                            <div>
+                                <div class="crossfade-setting-title">Pause for other media</div>
+                                <div class="crossfade-setting-description">Pause when you switch away or another video/audio plays, then resume when you return or it stops.</div>
+                            </div>
+                            <button class="crossfade-toggle ${isPauseForOtherMediaEnabled() ? 'is-on' : ''}" type="button" role="switch" aria-checked="${isPauseForOtherMediaEnabled()}" aria-label="Pause for other media ${isPauseForOtherMediaEnabled() ? 'on' : 'off'}" data-player-toggle="otherMedia" data-player-label="Pause for other media" onclick="setPauseForOtherMedia(${!isPauseForOtherMediaEnabled()})"><span></span></button>
+                        </div>
+
+                        <div class="crossfade-divider"></div>
+
+                        <div class="crossfade-setting-row">
                             <div class="crossfade-setting-title">Player volume</div>
                             <output class="crossfade-value" data-playback-volume-value>${Math.round(getPlaybackVolume() * 100)}%</output>
                         </div>
@@ -36715,18 +36762,20 @@ title: "Bore",
         window.playSong = playSong; window.next = next; window.previous = previous; window.togglePlay = togglePlay; window.toggleShuffle = toggleShuffle; window.toggleRepeat = toggleRepeat; window.toggleMute = toggleMute;
         window.toggleQueuePanel = toggleQueuePanel; window.addToQueue = addToQueue; window.openArtist = openArtist; window.loadArtists = loadArtists; window.showLikedSongs = showLikedSongs; window.showDownloads = showDownloads; window.showPlaylists = showPlaylists; window.refreshLikedDisplay = refreshLikedDisplay;
         window.playArtist = playArtist; window.shuffleArtist = shuffleArtist; window.toggleLike = toggleLike; window.globalSearch = globalSearch; window.desktopHeaderSearch = desktopHeaderSearch; window.clearSearch = clearSearch; window.clearDesktopSearch = clearDesktopSearch; window.toggleEqPanel = () => renderAudioPage(); window.setEqMode = (mode) => applyAudioPreset(mode.charAt(0).toUpperCase() + mode.slice(1));
-        window.renderStatsPage = renderStatsPage; window.renderAudioPage = renderAudioPage; window.renderSettingsPage = renderSettingsPage; window.setVizMode = setVizMode; window.updateEffect = updateEffect; window.updateEQBand = updateEQBand; window.applyAudioPreset = applyAudioPreset; window.resetEQ = resetEQ; window.toggleEqualizer = toggleEqualizer; window.updatePreamp = updatePreamp; window.updatePan = updatePan; window.updateCompressor = updateCompressor; window.saveCustomPreset = saveCustomPreset; window.setCrossfadeSeconds = setCrossfadeSeconds; window.setCrossfadeEnabled = setCrossfadeEnabled; window.setCrossfadeCurve = setCrossfadeCurve; window.setAutoplayNext = setAutoplayNext; window.setResumePlaybackEnabled = setResumePlaybackEnabled; window.setPlaybackVolume = setPlaybackVolume; window.setShuffleEnabled = setShuffleEnabled; window.setRepeatEnabled = setRepeatEnabled; window.setPlaybackRate = setPlaybackRate; window.cyclePlaybackRate = cyclePlaybackRate; window.setSleepTimer = setSleepTimer; window.clearListeningHistory = clearListeningHistory;
+        window.renderStatsPage = renderStatsPage; window.renderAudioPage = renderAudioPage; window.renderSettingsPage = renderSettingsPage; window.setVizMode = setVizMode; window.updateEffect = updateEffect; window.updateEQBand = updateEQBand; window.applyAudioPreset = applyAudioPreset; window.resetEQ = resetEQ; window.toggleEqualizer = toggleEqualizer; window.updatePreamp = updatePreamp; window.updatePan = updatePan; window.updateCompressor = updateCompressor; window.saveCustomPreset = saveCustomPreset; window.setCrossfadeSeconds = setCrossfadeSeconds; window.setCrossfadeEnabled = setCrossfadeEnabled; window.setCrossfadeCurve = setCrossfadeCurve; window.setAutoplayNext = setAutoplayNext; window.setResumePlaybackEnabled = setResumePlaybackEnabled; window.setPauseForOtherMedia = setPauseForOtherMedia; window.setPlaybackVolume = setPlaybackVolume; window.setShuffleEnabled = setShuffleEnabled; window.setRepeatEnabled = setRepeatEnabled; window.setPlaybackRate = setPlaybackRate; window.cyclePlaybackRate = cyclePlaybackRate; window.setSleepTimer = setSleepTimer; window.clearListeningHistory = clearListeningHistory;
         window.__getCloudPlaybackPreferences = () => ({
             playbackRate,
             shuffle: isShuffle,
             repeat: isRepeat,
-            resumePlayback: isResumePlaybackEnabled()
+            resumePlayback: isResumePlaybackEnabled(),
+            pauseForOtherMedia: isPauseForOtherMediaEnabled()
         });
         window.__applyCloudPlaybackPreferences = (preferences = {}) => {
             if (Number.isFinite(preferences.playbackRate)) setPlaybackRate(preferences.playbackRate, false);
             if (typeof preferences.shuffle === 'boolean' && preferences.shuffle !== isShuffle) setShuffleEnabled(preferences.shuffle);
             if (typeof preferences.repeat === 'boolean' && preferences.repeat !== isRepeat) setRepeatEnabled(preferences.repeat);
             if (typeof preferences.resumePlayback === 'boolean' && preferences.resumePlayback !== isResumePlaybackEnabled()) setResumePlaybackEnabled(preferences.resumePlayback);
+            if (typeof preferences.pauseForOtherMedia === 'boolean' && preferences.pauseForOtherMedia !== isPauseForOtherMediaEnabled()) setPauseForOtherMedia(preferences.pauseForOtherMedia);
         };
 
         // -- INIT --
