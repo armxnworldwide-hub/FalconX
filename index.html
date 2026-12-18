@@ -28297,7 +28297,7 @@ title: "Bore",
         const OFFLINE_DB_NAME = 'falconx-offline-library';
         const OFFLINE_DB_VERSION = 1;
         const OFFLINE_TRACK_STORE = 'tracks';
-        const SMART_PRELOAD_LIMIT = 2;
+        const SMART_PRELOAD_LIMIT = 1;
         const SMART_PRELOAD_RETAIN_LIMIT = 4;
         let downloadedFiles = new Set();
         let downloadedSongMeta = {};
@@ -28458,9 +28458,6 @@ title: "Bore",
         async function getAudioResolution(filePath) {
             const normalized = normalizeCachePath(filePath);
             const fileId = normalizeOfflineFileId(normalized);
-            if (canUseNetwork()) {
-                return { src: normalized, source: 'network', cached: false };
-            }
             try {
                 const cached = await matchOfflineCache(fileId);
                 if (cached?.response) {
@@ -28470,9 +28467,7 @@ title: "Bore",
             } catch (e) {
                 console.warn('Offline cache lookup failed:', e);
             }
-            if (!canUseNetwork()) {
-                throw new Error(networkState.offlineOnly ? 'Offline-only mode is enabled' : 'No internet connection');
-            }
+            if (canUseNetwork()) return { src: normalized, source: 'network', cached: false };
             throw new Error(networkState.offlineOnly ? 'Offline-only mode is enabled' : 'No internet connection');
         }
 
@@ -28509,8 +28504,17 @@ title: "Bore",
             return upcoming.slice(0, limit);
         }
 
+        function canWarmUpcomingTracks() {
+            const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+            if (!connection) return true;
+            if (connection.saveData) return false;
+            if (/^(slow-2g|2g)$/i.test(connection.effectiveType || '')) return false;
+            if (Number.isFinite(connection.downlink) && connection.downlink < 1.5) return false;
+            return true;
+        }
+
         async function preloadSongForPlayback(song) {
-            if (!song?.file || !('caches' in window)) return false;
+            if (!song?.file || !('caches' in window) || !canWarmUpcomingTracks()) return false;
             const file = normalizeOfflineFileId(song.file);
             if (!file) return false;
             if ((await matchOfflineCache(file))?.response) {
@@ -28552,12 +28556,13 @@ title: "Bore",
         }
 
         function scheduleSmartPreload(reason = 'playback') {
+            const token = ++preloadRunToken;
             prepareCrossfadeNextSource();
             window.clearTimeout(preloadTimer);
-            const token = ++preloadRunToken;
+            if (!canWarmUpcomingTracks()) return;
             preloadTimer = window.setTimeout(async () => {
                 if (token !== preloadRunToken) return;
-                const upcoming = getUpcomingSongs(USE_IOS_NATIVE_PLAYBACK ? 1 : SMART_PRELOAD_LIMIT);
+                const upcoming = getUpcomingSongs(SMART_PRELOAD_LIMIT);
                 for (const song of upcoming) {
                     if (token !== preloadRunToken) return;
                     const ok = await preloadSongForPlayback(song);
@@ -29613,7 +29618,8 @@ title: "Bore",
             audioFade = document.getElementById('audioFade');
         const USE_IOS_NATIVE_PLAYBACK = /iPad|iPhone|iPod/.test(navigator.userAgent)
             || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-        audio.preload = USE_IOS_NATIVE_PLAYBACK ? 'auto' : 'metadata';
+        audio.preload = 'auto';
+        if ('fetchPriority' in audio) audio.fetchPriority = 'high';
         audio.playsInline = true;
         audioFade.preload = 'none';
         audioFade.playsInline = true;
@@ -32155,7 +32161,7 @@ title: "Bore",
         }
 
         function prepareCrossfadeNextSource() {
-            if (USE_IOS_NATIVE_PLAYBACK || crossfadeSeconds <= 0 || sleepTimerMode === 'end' || !isAutoplayNextEnabled() || isRepeat) {
+            if (USE_IOS_NATIVE_PLAYBACK || !canWarmUpcomingTracks() || crossfadeSeconds <= 0 || sleepTimerMode === 'end' || !isAutoplayNextEnabled() || isRepeat) {
                 clearPreparedCrossfadeSource();
                 return;
             }
