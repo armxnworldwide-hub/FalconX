@@ -25354,6 +25354,438 @@
             }
         }
 
+        .fx-home-v2 .hx-feature-card {
+            grid-template-areas: "art copy" "art actions";
+            grid-template-rows: minmax(0, 1fr) auto;
+        }
+
+        .fx-home-v2 .hx-feature-art {
+            grid-area: art;
+        }
+
+        .fx-home-v2 .hx-feature-copy {
+            grid-area: copy;
+        }
+
+        .fx-home-v2 .home-hero-actions {
+            grid-area: actions;
+            align-self: center;
+            margin-top: 0;
+        }
+
+        /* Mobile home: larger touch targets, clearer rhythm, and no cramped rails. */
+        @media (max-width: 768px) {
+            .fx-home-v2 {
+                width: 100%;
+                min-width: 0;
+                padding: 12px 14px 24px;
+                gap: 12px;
+                overflow: clip;
+            }
+
+            .fx-home-intro {
+                min-height: 0;
+                padding: 13px 14px;
+                align-items: center;
+                border: 1px solid rgba(215, 183, 101, .16);
+                border-radius: 16px;
+                background: linear-gradient(130deg, rgba(215, 183, 101, .09), rgba(18, 21, 18, .94) 55%, rgba(18, 21, 18, .78));
+                box-shadow: inset 0 1px rgba(255,255,255,.035);
+            }
+
+            .fx-home-intro-copy {
+                display: grid;
+                width: 100%;
+                min-width: 0;
+                grid-template-columns: minmax(0, 1fr);
+                justify-items: start;
+                gap: 0;
+            }
+
+            .fx-home-intro-copy > span {
+                margin: 0 0 6px;
+                color: #d7b765;
+                font-size: .57rem;
+                letter-spacing: .14em;
+            }
+
+            .fx-home-intro-copy h1 {
+                grid-column: 1;
+                margin: 0;
+                font-size: clamp(1.35rem, 6vw, 1.72rem);
+                line-height: 1.05;
+            }
+
+            .fx-home-intro-copy p {
+                margin: 5px 0 0;
+                color: rgba(255,255,255,.63);
+                font-size: .7rem;
+            }
+
+            .fx-home-intro-copy .home-creator-credit {
+                display: flex;
+                grid-column: 1;
+                width: max-content;
+                max-width: 100%;
+                box-sizing: border-box;
+                margin: 9px 0 0;
+                padding: 6px 9px;
+                border: 1px solid rgba(215,183,101,.18);
+                border-radius: 999px;
+                color: rgba(255,255,255,.65);
+                font-size: .55rem;
+            }
+
+            .fx-home-intro-copy .home-creator-credit strong {
+                min-width: 0;
+                overflow-wrap: anywhere;
+            }
+
+            .fx-home-v2 .hx-stage {
+                min-width: 0;
+                min-height: 0;
+                grid-template-columns: minmax(0, 1fr);
+                gap: 10px;
+            }
+
+            .fx-home-v2 .hx-feature-card {
+                min-width: 0;
+                min-height: 0;
+                grid-template-columns: 64px minmax(0, 1fr);
+                grid-template-rows: minmax(64px, auto) 46px;
+                grid-template-areas: "art copy" "actions actions";
+                align-content: center;
+                align-items: center;
+                column-gap: 12px;
+                row-gap: 8px;
+                padding: 13px;
+                border: 1px solid rgba(215,183,101,.28);
+                border-radius: 18px;
+                background: linear-gradient(145deg, rgba(28,31,25,.98), rgba(13,15,14,.98));
+                box-shadow: 0 10px 28px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.04);
+            }
+
+            .fx-home-v2 .hx-feature-card::before {
+                inset: 0 0 0 48%;
+                opacity: .45;
+                mask-image: linear-gradient(90deg, transparent, #000);
+            }
+
+            .fx-home-v2 .hx-feature-card::after {
+                display: none;
+            }
+
+            .fx-home-v2 .hx-feature-art {
+                width: 64px;
+                height: 64px;
+                max-width: 64px;
+                padding: 3px;
+                border-color: rgba(215,183,101,.35);
+                border-radius: 12px;
+            }
+
+            .fx-home-v2 .hx-feature-art img {
+                border-radius: 9px;
+            }
+
+            .fx-home-v2 .hx-feature-copy {
+                display: flex;
+                min-width: 0;
+                grid-area: copy;
+                flex-direction: column;
+                justify-content: center;
+            }
+
+            .fx-home-v2 .hx-feature-copy .home-eyebrow {
+                min-width: 0;
+            }
+
+            .fx-home-v2 .hx-feature-copy h1 {
+                min-width: 0;
+                align-self: stretch;
+                margin: 0;
+                font-size: .92rem;
+                line-height: 1.16;
+                text-align: left;
+                overflow-wrap: anywhere;
+            }
+
+            .fx-home-v2 .hx-feature-copy > p {
+                min-width: 0;
+                align-self: stretch;
+                margin: 0;
+                text-align: left;
+            }
+
+            .fx-home-v2 .hx-feature-copy .home-eyebrow {
+                font-size: .54rem;
+                letter-spacing: .12em;
+            }
+
+            .fx-home-v2 .hx-feature-copy > p {
+                font-size: .64rem;
+            }
+
+            .fx-home-v2 .home-hero-actions {
+                display: flex;
+                grid-area: actions;
+                width: 100%;
+                box-sizing: border-box;
+                gap: 8px;
+                margin: 0;
+            }
+
+            .fx-home-v2 .home-play-primary {
+                flex: 1 1 auto;
+                min-width: 0;
+                min-height: 46px;
+                justify-content: center;
+                border-radius: 12px;
+                font-size: .76rem;
+            }
+
+            .fx-home-v2 .home-action-ghost {
+                flex: 0 0 46px;
+                width: 46px;
+                min-width: 46px;
+                min-height: 46px;
+                justify-content: center;
+                padding: 0;
+                border-radius: 12px;
+            }
+
+            .fx-home-v2 .hx-now-card {
+                min-width: 0;
+                min-height: 0;
+                height: auto;
+                padding: 13px;
+                border: 1px solid rgba(255,255,255,.08);
+                border-radius: 17px;
+                background: linear-gradient(145deg, #151815, #101210);
+            }
+
+            .fx-home-v2 .hx-now-card .home-section-headline {
+                align-items: center;
+                margin-bottom: 11px;
+            }
+
+            .fx-home-v2 .hx-now-card .home-section-kicker {
+                display: none;
+            }
+
+            .fx-home-v2 .hx-now-card .home-section-title {
+                max-width: none;
+                margin: 0;
+                font-family: Georgia, 'Times New Roman', serif;
+                font-size: 1.02rem;
+            }
+
+            .fx-home-v2 .hx-now-card .home-section-meta {
+                padding: 5px 8px;
+                border: 1px solid rgba(215,183,101,.14);
+                border-radius: 999px;
+                color: rgba(255,255,255,.58);
+                font-size: .56rem;
+            }
+
+            .fx-home-v2 .hx-now-list {
+                display: flex;
+                min-width: 0;
+                gap: 8px;
+                overflow-x: auto;
+                overflow-y: hidden;
+                padding: 1px 1px 5px;
+                scroll-snap-type: x mandatory;
+                scrollbar-width: none;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .fx-home-v2 .hx-now-list::-webkit-scrollbar {
+                display: none;
+            }
+
+            .fx-home-v2 .hx-now-card .home-mini-row,
+            .fx-home-v2 .hx-now-card .home-mini-row:nth-child(n + 3) {
+                display: grid;
+                flex: 0 0 min(76vw, 250px);
+                min-width: 0;
+                min-height: 66px;
+                grid-template-columns: 46px minmax(0, 1fr) 42px;
+                gap: 9px;
+                padding: 8px;
+                border: 1px solid rgba(255,255,255,.08);
+                border-radius: 13px;
+                background: rgba(255,255,255,.035);
+                scroll-snap-align: start;
+            }
+
+            .fx-home-v2 .hx-now-card .home-mini-row img {
+                width: 46px;
+                height: 46px;
+                border-radius: 9px;
+            }
+
+            .fx-home-v2 .hx-now-card .home-title {
+                font-size: .72rem;
+            }
+
+            .fx-home-v2 .hx-now-card .home-meta {
+                font-size: .6rem;
+            }
+
+            .fx-home-v2 .hx-now-card .home-icon-action {
+                width: 42px;
+                height: 42px;
+                border: 1px solid rgba(215,183,101,.22);
+                border-radius: 12px;
+                color: #e5c77a;
+            }
+
+            .fx-home-v2 .hx-command-strip {
+                display: grid;
+                min-width: 0;
+                min-height: 0;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+                overflow: visible;
+            }
+
+            .fx-home-v2 .hx-action-tile {
+                min-width: 0;
+                min-height: 62px;
+                grid-template-columns: 42px minmax(0, 1fr);
+                gap: 10px;
+                padding: 8px 10px;
+                border: 1px solid rgba(255,255,255,.08);
+                border-radius: 14px;
+                background: linear-gradient(145deg, #161916, #111311);
+                text-align: left;
+                -webkit-tap-highlight-color: transparent;
+            }
+
+            .fx-home-v2 .hx-action-tile:active {
+                transform: scale(.98);
+                border-color: rgba(215,183,101,.32);
+            }
+
+            .fx-home-v2 .hx-action-tile > span {
+                width: 42px;
+                height: 42px;
+                border: 1px solid rgba(215,183,101,.18);
+                border-radius: 12px;
+                color: #e5c77a;
+                background: rgba(215,183,101,.08);
+            }
+
+            .fx-home-v2 .hx-action-tile strong {
+                display: block;
+                overflow: hidden;
+                font-size: .72rem;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .fx-home-v2 .hx-action-tile em {
+                margin-top: 3px;
+                color: rgba(255,255,255,.5);
+                font-size: .58rem;
+                font-style: normal;
+            }
+
+            .fx-home-v2 .hx-action-tile::after {
+                display: none;
+            }
+
+            .fx-home-v2 .hx-grid-block {
+                min-width: 0;
+                min-height: 0;
+                grid-template-columns: minmax(0, 1fr);
+                gap: 10px;
+            }
+
+            .fx-home-v2 .hx-chart-panel {
+                min-width: 0;
+                min-height: 0;
+                padding: 13px;
+                border: 1px solid rgba(255,255,255,.08);
+                border-radius: 17px;
+                background: linear-gradient(145deg, #151815, #101210);
+            }
+
+            .fx-home-v2 .hx-chart-panel .home-section-headline {
+                align-items: center;
+                margin-bottom: 10px;
+            }
+
+            .fx-home-v2 .hx-chart-panel .home-section-kicker {
+                display: none;
+            }
+
+            .fx-home-v2 .hx-chart-panel .home-section-title {
+                font-family: Georgia, 'Times New Roman', serif;
+                font-size: 1.06rem;
+            }
+
+            .fx-home-v2 .hx-chart-panel .home-section-meta {
+                padding: 5px 8px;
+                border: 1px solid rgba(215,183,101,.14);
+                border-radius: 999px;
+                font-size: .56rem;
+            }
+
+            .fx-home-v2 .hx-trend-list {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 6px;
+                overflow: visible;
+            }
+
+            .fx-home-v2 .hx-trend-card {
+                min-width: 0;
+                min-height: 62px;
+                grid-template-columns: 30px 44px minmax(0, 1fr) 42px;
+                gap: 9px;
+                padding: 7px 8px;
+                border: 1px solid rgba(255,255,255,.065);
+                border-radius: 13px;
+                background: rgba(255,255,255,.028);
+                -webkit-tap-highlight-color: transparent;
+            }
+
+            .fx-home-v2 .hx-trend-card:active {
+                border-color: rgba(215,183,101,.32);
+                background: rgba(215,183,101,.06);
+            }
+
+            .fx-home-v2 .hx-trend-rank {
+                font-size: .68rem;
+            }
+
+            .fx-home-v2 .hx-trend-card > img {
+                width: 44px;
+                height: 44px;
+                border-radius: 10px;
+            }
+
+            .fx-home-v2 .hx-trend-card .home-title {
+                font-size: .72rem;
+            }
+
+            .fx-home-v2 .hx-trend-card .home-meta {
+                max-width: 100%;
+                overflow: hidden;
+                font-size: .58rem;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .fx-home-v2 .hx-trend-card .home-icon-action {
+                width: 42px;
+                height: 42px;
+                border: 1px solid rgba(215,183,101,.2);
+                border-radius: 12px;
+            }
+        }
+
     </style>
 </head>
 
@@ -28256,10 +28688,10 @@ title: "Bore",
                         <div class="home-eyebrow">${deps.uiIcon('audio-lines')}<span>Picked for you</span></div>
                         <h1>${deps.songTitleHTML(featuredSong, 'Featured Sound')}</h1>
                         <p>${deps.escH(featuredSong.artistName || 'FalconX')}</p>
-                        <div class="home-hero-actions">
-                            <button class="home-play-primary" onclick="${playClick(featuredSong)}">${deps.uiIcon('play')}<span>Play</span></button>
-                            <button class="home-action-ghost" onclick="addSongToQueueByFile('${deps.escA(featuredSong.file)}', true)" aria-label="Play next">${deps.uiIcon('list-plus')}</button>
-                        </div>
+                    </div>
+                    <div class="home-hero-actions">
+                        <button class="home-play-primary" onclick="${playClick(featuredSong)}">${deps.uiIcon('play')}<span>Play</span></button>
+                        <button class="home-action-ghost" onclick="addSongToQueueByFile('${deps.escA(featuredSong.file)}', true)" aria-label="Play next">${deps.uiIcon('list-plus')}</button>
                     </div>
                 </article>
                 <aside class="hx-now-card">
