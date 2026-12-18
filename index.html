@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -12,7 +12,9 @@
     <title>FalconX by @armxnworldwide</title>
     <link rel="icon" type="image/jpeg" href="images/falconn.jpeg">
     <link rel="manifest" href="./manifest.webmanifest">
-    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Space+Grotesk:wght@400..700&display=swap" rel="stylesheet">
     <style>
 
 *,
@@ -25,6 +27,17 @@
         }
         
          :root {
+            --font-ui: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --font-display: 'Satoshi', 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --font-meta: 'Space Grotesk', 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --type-xs: .68rem;
+            --type-sm: .78rem;
+            --type-base: .92rem;
+            --type-lg: 1.08rem;
+            --type-section: clamp(1.18rem, 1.3vw + .8rem, 1.65rem);
+            --type-display: clamp(2rem, 4.6vw, 4.15rem);
+            --tracking-tight: -.035em;
+            --tracking-normal: -.012em;
             --bg: #0a0a0a;
             --bg2: #121212;
             --surface: #181818;
@@ -121,13 +134,16 @@
         }
         
         body {
-            font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: var(--font-ui);
             color: var(--text);
             display: grid;
             grid-template-columns: minmax(0, 1fr);
             grid-template-rows: 72px 1fr var(--player-h);
             height: 100dvh;
             font-weight: 400;
+            font-size: var(--type-base);
+            line-height: 1.45;
+            letter-spacing: var(--tracking-normal);
             isolation: isolate;
         }
         
@@ -308,7 +324,7 @@
             align-items: center;
             gap: 5px;
             margin-left: auto;
-            font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: var(--font-ui);
             font-size: .5rem;
             color: var(--muted2);
             padding: 3px 8px;
@@ -391,7 +407,7 @@
             background: none;
             border: none;
             color: var(--text2);
-            font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: var(--font-ui);
             font-size: .85rem;
             font-weight: 600;
             cursor: pointer;
@@ -792,7 +808,7 @@
             background: none;
             border: none;
             color: var(--text);
-            font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: var(--font-ui);
             font-size: .85rem;
             font-weight: 600;
             cursor: pointer;
@@ -873,7 +889,7 @@
             background: none;
             border: 1px solid var(--border2);
             color: var(--text2);
-            font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: var(--font-ui);
             font-size: .7rem;
             cursor: pointer;
             padding: 5px 10px;
@@ -1521,7 +1537,7 @@
             font-size: .85rem;
             color: var(--text2);
             text-align: center;
-            font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: var(--font-ui);
         }
         
         .song-row.playing .song-num {
@@ -2022,7 +2038,7 @@
         }
         
         .time-label {
-            font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: var(--font-ui);
             font-size: .62rem;
             color: var(--text2);
             min-width: 34px;
@@ -2143,7 +2159,7 @@
             cursor: pointer;
             padding: 5px 10px;
             border-radius: 6px;
-            font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: var(--font-ui);
             font-weight: 600;
             transition: all .2s;
             position: relative;
@@ -2561,7 +2577,7 @@
             padding: 1px 7px;
             border-radius: 4px;
             font-weight: 700;
-            font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: var(--font-ui);
             font-size: .62rem;
         }
         
@@ -2644,7 +2660,7 @@
             align-items: center;
             gap: 5px;
             font-size: .62rem;
-            font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: var(--font-ui);
             color: var(--text2);
             text-transform: uppercase;
             letter-spacing: .5px
@@ -2752,7 +2768,7 @@
             transition: transform .16s ease, background .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease;
             font-weight: 700;
             letter-spacing: .2px;
-            font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif
+            font-family: var(--font-ui);
         }
         
         .dp-action-btn:hover {
@@ -3283,7 +3299,7 @@
             border-radius: var(--radius);
             cursor: pointer;
             color: var(--text2);
-            font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: var(--font-ui);
             font-size: .85rem;
             font-weight: 600;
             transition: all .2s;
@@ -3790,7 +3806,7 @@
             color: var(--text);
             border-radius: 999px;
             padding: 8px 12px;
-            font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: var(--font-ui);
             font-size: .76rem;
             font-weight: 700;
             letter-spacing: .2px;
@@ -3876,7 +3892,7 @@
             border-radius: 12px;
             padding: 12px 13px;
             text-align: left;
-            font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: var(--font-ui);
             font-size: .86rem;
             font-weight: 600;
             letter-spacing: .1px;
@@ -3908,7 +3924,7 @@
             color: var(--text);
             border-radius: 12px;
             padding: 11px 12px;
-            font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: var(--font-ui);
             font-size: .82rem;
             font-weight: 700;
             letter-spacing: .2px;
@@ -3941,7 +3957,7 @@
             color: var(--text);
             border-radius: 999px;
             padding: 8px 12px;
-            font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: var(--font-ui);
             font-size: .76rem;
             font-weight: 800;
             letter-spacing: .15px;
@@ -4055,7 +4071,7 @@
             border-radius: 14px;
             padding: 11px 12px;
             text-align: left;
-            font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: var(--font-ui);
             font-size: .86rem;
             font-weight: 750;
             letter-spacing: .1px;
@@ -4107,7 +4123,7 @@
             color: var(--text);
             border-radius: 14px;
             padding: 11px 12px;
-            font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: var(--font-ui);
             font-size: .82rem;
             font-weight: 800;
             cursor: pointer;
@@ -4329,7 +4345,7 @@
             border: 2px solid rgba(255, 255, 255, .3);
             border-radius: 500px;
             color: var(--text);
-            font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: var(--font-ui);
             font-size: .82rem;
             font-weight: 700;
             cursor: pointer;
@@ -4379,7 +4395,7 @@
         }
         
         .ps-num {
-            font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: var(--font-ui);
             font-size: .8rem;
             color: var(--text2);
             text-align: center
@@ -4824,7 +4840,7 @@
             align-items: center;
             justify-content: center;
             gap: 6px;
-            font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: var(--font-ui);
             font-size: .82rem;
             font-weight: 700;
             cursor: pointer;
@@ -5009,7 +5025,7 @@
             border-radius: 8px;
             padding: 12px 14px;
             color: var(--text);
-            font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: var(--font-ui);
             font-size: .9rem;
             outline: none;
             transition: border-color .2s;
@@ -5030,7 +5046,7 @@
             background: none;
             border: 1px solid var(--border2);
             color: var(--text2);
-            font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: var(--font-ui);
             font-size: .82rem;
             font-weight: 700;
             padding: 9px 18px;
@@ -5047,7 +5063,7 @@
             background: var(--accent);
             color: #000;
             border: none;
-            font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: var(--font-ui);
             font-size: .82rem;
             font-weight: 700;
             padding: 9px 18px;
@@ -5067,7 +5083,7 @@
             transform: translateX(-50%);
             background: var(--surface3);
             color: var(--text);
-            font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: var(--font-ui);
             font-size: .82rem;
             font-weight: 600;
             padding: 10px 22px;
@@ -5125,7 +5141,7 @@
             background: none;
             border: none;
             color: var(--text);
-            font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: var(--font-ui);
             font-size: .82rem;
             cursor: pointer;
             transition: background .12s;
@@ -5193,7 +5209,7 @@
             background: none;
             border: none;
             color: var(--text);
-            font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: var(--font-ui);
             font-size: .84rem;
             text-align: left;
             cursor: pointer;
@@ -7553,7 +7569,7 @@
             background: none;
             border: none;
             color: var(--text2);
-            font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: var(--font-ui);
             cursor: pointer;
         }
         
@@ -7631,7 +7647,7 @@
             background: none;
             border: 1px solid rgba(255, 85, 85, .2);
             color: rgba(255, 85, 85, .6);
-            font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: var(--font-ui);
             font-size: .7rem;
             cursor: pointer;
             padding: 4px 10px;
@@ -7788,7 +7804,7 @@
                 border: none;
                 border-radius: 22px;
                 cursor: pointer;
-                font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+                font-family: var(--font-ui);
                 font-size: .7rem;
                 font-weight: 700;
                 color: #1a1a1a;
@@ -9104,7 +9120,7 @@
                 gap: 8px;
                 font-size: .8rem;
                 font-weight: 700;
-                font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+                font-family: var(--font-ui);
                 cursor: pointer;
                 transition: border-color .16s ease, background .16s ease, transform .14s ease;
             }
@@ -9172,7 +9188,7 @@
                 font-size: .74rem;
                 color: var(--text2);
                 text-align: center;
-                font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+                font-family: var(--font-ui);
             }
             .fav-song-info {
                 min-width: 0;
@@ -9287,7 +9303,7 @@
                 border-radius: 12px;
                 padding: 12px 13px;
                 text-align: left;
-                font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+                font-family: var(--font-ui);
                 font-size: .86rem;
                 font-weight: 600;
                 cursor: pointer;
@@ -9312,7 +9328,7 @@
                 padding: 11px 12px;
                 font-size: .82rem;
                 font-weight: 700;
-                font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+                font-family: var(--font-ui);
                 cursor: pointer;
                 transition: background .16s ease, border-color .16s ease;
             }
@@ -10766,7 +10782,7 @@
             font-size: 1.1rem;
             font-weight: 800;
             color: var(--text);
-            font-family: 'Circular Std', sans-serif;
+            font-family: var(--font-ui);
         }
 
         @media (max-width: 768px) {
@@ -10925,7 +10941,7 @@
             .home-action-ghost,
             .home-icon-action {
                 border: 0;
-                font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+                font-family: var(--font-ui);
                 cursor: pointer;
                 display: inline-flex;
                 align-items: center;
@@ -11140,7 +11156,7 @@
                 gap: 12px;
                 cursor: pointer;
                 color: var(--text);
-                font-family: 'Circular Std', 'Circular', 'Spotify Mix', 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+                font-family: var(--font-ui);
                 text-align: left;
                 background:
                     linear-gradient(135deg, rgba(215, 183, 101, .085), transparent 42%),
@@ -16109,7 +16125,7 @@
                     justify-content: flex-start;
                     margin: 0;
                     padding: 0;
-                    font-family: 'Nunito Sans', 'Helvetica Neue', Arial, sans-serif;
+                    font-family: var(--font-ui);
                     font-size: clamp(3.25rem, 7vw, 6rem);
                     font-weight: 900;
                     line-height: .92;
@@ -25137,7 +25153,7 @@
             max-width: 18ch;
             margin: 0 0 12px;
             color: #fff9ed;
-            font-family: Georgia, 'Times New Roman', serif;
+            font-family: var(--font-display);
             font-size: clamp(2.2rem, 5vw, 4.2rem);
             font-weight: 600;
             letter-spacing: -.045em;
@@ -25213,7 +25229,7 @@
         .artist-track-heading h2 {
             margin: 0;
             color: #fff8ea;
-            font-family: Georgia, 'Times New Roman', serif;
+            font-family: var(--font-display);
             font-size: clamp(1.55rem, 3vw, 2.2rem);
             font-weight: 600;
             letter-spacing: -.03em;
@@ -25579,7 +25595,7 @@
             .fx-home-v2 .hx-now-card .home-section-title {
                 max-width: none;
                 margin: 0;
-                font-family: Georgia, 'Times New Roman', serif;
+                font-family: var(--font-display);
                 font-size: 1.02rem;
             }
 
@@ -25722,7 +25738,7 @@
             }
 
             .fx-home-v2 .hx-chart-panel .home-section-title {
-                font-family: Georgia, 'Times New Roman', serif;
+                font-family: var(--font-display);
                 font-size: 1.06rem;
             }
 
@@ -25783,6 +25799,107 @@
                 height: 42px;
                 border: 1px solid rgba(215,183,101,.2);
                 border-radius: 12px;
+            }
+        }
+
+        /* Shared typography system */
+        body,
+        button,
+        input,
+        select,
+        textarea {
+            font-family: var(--font-ui);
+        }
+
+        body {
+            font-size: var(--type-base);
+            font-weight: 400;
+            line-height: 1.45;
+            letter-spacing: var(--tracking-normal);
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+        }
+
+        h1,
+        h2,
+        h3,
+        .section-title,
+        .home-section-title,
+        .artist-hero-name,
+        .fx-home-intro-copy h1 {
+            font-family: var(--font-display);
+            letter-spacing: var(--tracking-tight);
+        }
+
+        .home-section-title,
+        .section-title {
+            font-size: var(--type-section);
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .song-row-text h4,
+        .playlist-song-row h4,
+        .fav-song-row h4,
+        .home-title,
+        .home-album-title,
+        .artist-card-name,
+        .playlist-card-title,
+        .player-song-title {
+            font-family: var(--font-ui);
+            font-weight: 700;
+            letter-spacing: -.02em;
+            line-height: 1.25;
+        }
+
+        .song-row-text p,
+        .home-meta,
+        .home-album-meta,
+        .artist-card-count,
+        .player-song-artist,
+        .player-song-meta {
+            font-family: var(--font-ui);
+            font-weight: 400;
+            letter-spacing: 0;
+            line-height: 1.35;
+        }
+
+        .nav-btn,
+        .mobile-nav button,
+        .mobile-nav a {
+            font-family: var(--font-ui);
+            font-weight: 600;
+            letter-spacing: -.01em;
+        }
+
+        .time-label,
+        .player-time,
+        .player-song-meta,
+        .home-section-meta,
+        .artist-hero-meta {
+            font-family: var(--font-meta);
+            font-variant-numeric: tabular-nums;
+            letter-spacing: .015em;
+        }
+
+        .player-song-title {
+            font-size: var(--type-lg);
+            font-weight: 700;
+        }
+
+        .home-title,
+        .song-row-text h4,
+        .playlist-song-row h4,
+        .fav-song-row h4 {
+            font-size: var(--type-sm);
+        }
+
+        @media (max-width: 768px) {
+            :root {
+                --type-base: .875rem;
+                --type-lg: 1rem;
+                --type-section: clamp(1.08rem, 4.8vw, 1.35rem);
+                --type-display: clamp(1.8rem, 8vw, 2.8rem);
             }
         }
 
