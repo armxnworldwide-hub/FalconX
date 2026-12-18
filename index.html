@@ -23559,21 +23559,38 @@
             }
 
             .fx-home-v2 .home-artists .artists-grid {
-                grid-template-columns: repeat(6, minmax(0, 1fr));
-                gap: 4px;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                grid-auto-rows: auto;
+                gap: 9px;
             }
 
             .fx-home-v2 .home-artists .hx-artist-card {
-                padding: 3px 2px 4px;
+                height: auto;
+                min-height: 150px;
+                padding: 9px 7px 10px;
+                border-radius: 14px;
+            }
+
+            .fx-home-v2 .home-artists .artist-card-img-wrap {
+                width: min(100%, 88px);
+                margin: 0 auto;
             }
 
             .fx-home-v2 .home-artists .artist-card-name {
-                margin-top: 4px;
-                font-size: .52rem;
+                min-height: 2.2em;
+                margin-top: 8px;
+                font-size: .68rem;
+                line-height: 1.1;
+                white-space: normal;
+                display: -webkit-box;
+                -webkit-box-orient: vertical;
+                -webkit-line-clamp: 2;
+                overflow: hidden;
             }
 
             .fx-home-v2 .home-artists .artist-card-count {
-                font-size: .42rem;
+                margin-top: 4px;
+                font-size: .5rem;
             }
         }
 
@@ -23593,11 +23610,8 @@
             }
 
             .fx-home-v2 .home-artists .artists-grid {
-                grid-template-columns: repeat(5, minmax(0, 1fr));
-            }
-
-            .fx-home-v2 .home-artists .artist-card-count {
-                display: none;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 7px;
             }
         }
 
