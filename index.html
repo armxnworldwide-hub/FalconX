@@ -28424,6 +28424,102 @@
                 cursor: grabbing;
             }
         }
+
+        .play-btn.is-buffering,
+        #fullscreenPlayer .mfp-play-btn.is-buffering {
+            position: relative;
+            color: transparent !important;
+        }
+
+        .play-btn.is-buffering > .lucide,
+        #fullscreenPlayer .mfp-play-btn.is-buffering > .lucide {
+            opacity: 0 !important;
+        }
+
+        .play-btn.is-buffering::after,
+        #fullscreenPlayer .mfp-play-btn.is-buffering::after {
+            content: "";
+            position: absolute;
+            width: 21px;
+            height: 21px;
+            border: 2px solid rgba(255, 255, 255, .22);
+            border-top-color: #35e1dc;
+            border-right-color: #c8f542;
+            border-radius: 50%;
+            animation: falconBufferSpin .78s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes falconBufferSpin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .play-btn.is-buffering::after,
+            #fullscreenPlayer .mfp-play-btn.is-buffering::after {
+                animation-duration: 1.8s;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .fx-home-v2 .home-artists .home-section-headline {
+                display: grid !important;
+                grid-template-columns: minmax(0, 1fr) auto;
+                align-items: center;
+                gap: 6px;
+                margin-bottom: 9px;
+            }
+
+            .fx-home-v2 .home-artists .home-section-title {
+                white-space: nowrap;
+            }
+
+            .fx-home-v2 .home-artists .artist-view-controls {
+                display: flex;
+                align-items: center;
+                justify-content: flex-end;
+                gap: 6px;
+                min-width: 0;
+            }
+
+            .fx-home-v2 .home-artists .view-as-control {
+                flex-direction: row;
+                align-items: center;
+                gap: 4px;
+            }
+
+            .fx-home-v2 .home-artists .view-as-label {
+                padding: 0;
+                font-size: .54rem;
+                white-space: nowrap;
+            }
+
+            .fx-home-v2 .home-artists .artist-view-toggle {
+                grid-template-columns: repeat(4, 25px);
+                gap: 1px;
+                padding: 2px;
+                border-radius: 9px;
+            }
+
+            .fx-home-v2 .home-artists .artist-view-option {
+                width: 25px;
+                min-width: 25px;
+                height: 27px;
+                min-height: 27px;
+                border-radius: 6px;
+            }
+
+            .fx-home-v2 .home-artists .artist-view-option .lucide {
+                width: 14px;
+                height: 14px;
+            }
+
+            .fx-home-v2 .home-artists .artist-view-controls .home-section-meta {
+                padding: 4px 6px;
+                font-size: .48rem;
+                white-space: nowrap;
+            }
+        }
     </style>
 </head>
 
@@ -39762,7 +39858,17 @@ title: "Bore",
             updateMediaSessionPosition();
             scheduleCrossfadeAuto('play');
         });
+        function setPlaybackBuffering(isBuffering) {
+            [document.getElementById('playBtn'), document.getElementById('fsPlay')].forEach((button) => {
+                if (!button) return;
+                button.classList.toggle('is-buffering', !!isBuffering);
+                button.setAttribute('aria-busy', String(!!isBuffering));
+                button.setAttribute('aria-label', isBuffering ? 'Loading song' : 'Play or pause');
+            });
+        }
+
         audio.addEventListener('pause',()=>{ 
+            setPlaybackBuffering(false);
             setTimelinePlaybackEffect(false);
             setPlayButtonIcons(true);
             if (!crossfadeTransitionActive) {
@@ -39793,6 +39899,7 @@ title: "Bore",
             document.addEventListener(eventName, handleCompetingMediaPlayback, true);
         });
         audio.addEventListener('playing', () => {
+            setPlaybackBuffering(false);
             window.clearTimeout(iosStallRecoveryTimer);
             setTimelinePlaybackEffect(true);
             resumeAudioContext('playing-event');
@@ -39801,13 +39908,19 @@ title: "Bore",
             updateMediaSessionPosition();
             primeCrossfadeOutgoingAudio();
         });
-        audio.addEventListener('waiting', () => setTimelinePlaybackEffect(false));
         audio.addEventListener('waiting', () => {
+            setPlaybackBuffering(true);
+            setTimelinePlaybackEffect(false);
+        });
+        audio.addEventListener('waiting', () => {
+            setPlaybackBuffering(true);
             scheduleIOSStallRecovery('waiting');
         });
         audio.addEventListener('stalled', () => {
+            setPlaybackBuffering(true);
             scheduleIOSStallRecovery('stalled');
         });
+        audio.addEventListener('error', () => setPlaybackBuffering(false));
         audio.addEventListener('canplay', () => {
             window.clearTimeout(iosStallRecoveryTimer);
             updateMediaSessionPosition();
