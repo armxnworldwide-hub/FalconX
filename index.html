@@ -27644,6 +27644,767 @@
             }
         }
 
+        /* Matching four-way view controls for playlist and artist collections. */
+        .view-as-control {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+            flex: 0 0 auto;
+        }
+
+        .view-as-label {
+            padding-left: 2px;
+            color: var(--text2);
+            font-size: .6rem;
+            font-weight: 700;
+            letter-spacing: .015em;
+            line-height: 1.2;
+        }
+
+        .playlist-view-toggle,
+        .artist-view-toggle {
+            display: grid;
+            grid-template-columns: repeat(4, 34px);
+            gap: 2px;
+            padding: 3px;
+            border: 1px solid rgba(255, 255, 255, .085);
+            border-radius: 11px;
+            background: rgba(255, 255, 255, .035);
+        }
+
+        .playlist-view-option,
+        .artist-view-option {
+            width: 34px;
+            height: 34px;
+            min-width: 34px;
+            min-height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            color: rgba(255, 255, 255, .58);
+            background: transparent;
+            cursor: pointer;
+            transition: color .16s ease, background .16s ease, border-color .16s ease;
+        }
+
+        .playlist-view-option:hover,
+        .artist-view-option:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, .07);
+        }
+
+        .playlist-view-option.is-active,
+        .artist-view-option.is-active {
+            color: #e8cd7e;
+            border-color: rgba(215, 183, 101, .13);
+            background: rgba(215, 183, 101, .13);
+        }
+
+        .playlist-view-option .lucide,
+        .artist-view-option .lucide {
+            width: 17px;
+            height: 17px;
+        }
+
+        .playlist-collection-grid.is-compact-grid {
+            grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+            gap: 11px;
+        }
+
+        .playlist-collection-grid.is-compact-grid .playlist-collection-card {
+            padding: 9px;
+            border-radius: 14px;
+        }
+
+        .playlist-collection-grid.is-compact-grid .playlist-collection-copy {
+            padding-top: 9px;
+        }
+
+        .playlist-collection-grid.is-compact-grid .playlist-collection-title .title-text {
+            font-size: .84rem;
+        }
+
+        .playlist-collection-grid.is-compact-grid .playlist-collection-meta {
+            font-size: .66rem;
+        }
+
+        .playlist-collection-grid.is-compact-grid .playlist-collection-actions {
+            min-height: 36px;
+        }
+
+        .playlist-collection-grid.is-compact-grid .playlist-collection-play {
+            min-height: 36px;
+        }
+
+        .playlist-collection-grid.is-compact-list {
+            gap: 6px;
+        }
+
+        .playlist-collection-grid.is-compact-list .playlist-collection-card {
+            min-height: 60px;
+            gap: 10px;
+            padding: 6px 10px;
+            border-radius: 12px;
+        }
+
+        .playlist-collection-grid.is-compact-list .playlist-collection-open {
+            grid-template-columns: 48px minmax(0, 1fr);
+            gap: 10px;
+        }
+
+        .playlist-collection-grid.is-compact-list .playlist-collection-art {
+            width: 48px;
+            border-radius: 8px;
+        }
+
+        .playlist-collection-grid.is-compact-list .playlist-collection-copy {
+            padding: 0;
+        }
+
+        .playlist-collection-grid.is-compact-list .playlist-collection-title .title-text {
+            font-size: .82rem;
+        }
+
+        .playlist-collection-grid.is-compact-list .playlist-collection-meta {
+            margin-top: 2px;
+            font-size: .64rem;
+        }
+
+        .playlist-collection-grid.is-compact-list .playlist-collection-actions {
+            gap: 6px;
+        }
+
+        .playlist-collection-grid.is-compact-list .playlist-collection-play,
+        .playlist-collection-grid.is-compact-list .playlist-collection-delete {
+            min-width: 38px;
+            min-height: 38px;
+        }
+
+        .fx-home-v2 .home-artists .artists-grid.is-compact-grid {
+            display: grid;
+            width: 100%;
+            max-width: none;
+            grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+            gap: 10px;
+            overflow: visible;
+            padding: 0;
+        }
+
+        .fx-home-v2 .home-artists .artists-grid.is-compact-grid .hx-artist-card {
+            width: auto;
+            height: auto;
+            min-height: 142px;
+            padding: 9px 8px;
+            border-radius: 13px;
+        }
+
+        .fx-home-v2 .home-artists .artists-grid.is-compact-grid .artist-card-img-wrap {
+            width: min(100%, 78px);
+            margin: 0 auto;
+        }
+
+        .fx-home-v2 .home-artists .artists-grid.is-compact-grid .artist-card-name {
+            min-height: 2.2em;
+            margin-top: 8px;
+            font-size: .72rem;
+            line-height: 1.12;
+            white-space: normal;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
+        }
+
+        .fx-home-v2 .home-artists .artists-grid.is-compact-grid .artist-card-count {
+            margin-top: 4px;
+            font-size: .56rem;
+        }
+
+        .fx-home-v2 .home-artists .artists-grid.is-compact-list .hx-artist-card {
+            min-height: 62px;
+            gap: 10px;
+            padding: 7px 10px;
+            border-radius: 12px;
+        }
+
+        .fx-home-v2 .home-artists .artists-grid.is-compact-list .artist-card-img-wrap {
+            width: 48px;
+            height: 48px;
+            flex-basis: 48px;
+        }
+
+        .fx-home-v2 .home-artists .artists-grid.is-compact-list .artist-card-name {
+            font-size: .78rem;
+        }
+
+        @media (min-width: 769px) {
+            .view-as-label {
+                font-size: .58rem;
+            }
+
+            .playlist-view-toggle,
+            .artist-view-toggle {
+                grid-template-columns: repeat(4, 36px);
+                padding: 4px;
+            }
+
+            .playlist-view-option,
+            .artist-view-option {
+                width: 36px;
+                height: 36px;
+                min-width: 36px;
+                min-height: 36px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .playlist-library-shelf-controls,
+            .artist-view-controls {
+                gap: 8px;
+            }
+
+            .playlist-view-toggle,
+            .artist-view-toggle {
+                grid-template-columns: repeat(4, 30px);
+            }
+
+            .playlist-view-option,
+            .artist-view-option {
+                width: 30px;
+                height: 32px;
+                min-width: 30px;
+                min-height: 32px;
+            }
+
+            .playlist-collection-grid.is-compact-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+                gap: 8px;
+            }
+
+            .fx-home-v2 .home-artists .artists-grid.is-compact-grid {
+                grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+                gap: 7px;
+            }
+
+            .fx-home-v2 .home-artists .artists-grid.is-compact-grid .hx-artist-card {
+                min-height: 128px;
+            }
+
+            .playlist-collection-grid.is-compact-list .playlist-collection-open {
+                grid-template-columns: 42px minmax(0, 1fr);
+                gap: 8px;
+            }
+
+            .playlist-collection-grid.is-compact-list .playlist-collection-art {
+                width: 42px;
+            }
+
+            .playlist-collection-grid.is-compact-list .playlist-collection-card {
+                padding-inline: 8px;
+            }
+        }
+
+        @media (min-width: 1440px) {
+            :root {
+                --desktop-gutter: clamp(18px, 1.8vw, 36px);
+                --desktop-content-max: 100%;
+            }
+
+            .main {
+                padding-left: var(--desktop-gutter);
+                padding-right: var(--desktop-gutter);
+            }
+
+            .main-topbar,
+            .home-shell,
+            .premium-dashboard,
+            .audio-settings-shell,
+            .playlists-wrap,
+            .songs-section,
+            .playlist-song-list,
+            .fav-mobile-shell,
+            .artist-detail-page,
+            .fx-home-v2 {
+                width: 100%;
+                max-width: none;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .fx-home-v2 .hx-rec-grid {
+                grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+                gap: 12px;
+                align-items: start;
+            }
+
+            .fx-home-v2 .hx-rec-card {
+                min-width: 0;
+                padding: 9px;
+                border-radius: 14px;
+            }
+
+            .fx-home-v2 .hx-rec-art {
+                width: 100%;
+                max-height: 230px;
+                aspect-ratio: 1;
+                margin-bottom: 9px;
+                border-radius: 11px;
+            }
+
+            .fx-home-v2 .hx-rec-card .home-title {
+                font-size: .78rem;
+                line-height: 1.3;
+            }
+
+            .fx-home-v2 .hx-rec-card .home-meta {
+                font-size: .64rem;
+            }
+
+            .fx-home-v2 .home-album-grid {
+                grid-template-columns: repeat(auto-fit, minmax(180px, 235px));
+                justify-content: start;
+                gap: 12px;
+            }
+
+            .fx-home-v2 .home-album-card {
+                min-width: 0;
+                padding: 9px;
+                border-radius: 14px;
+            }
+
+            .fx-home-v2 .home-artists .artists-grid:not(.is-list):not(.is-compact-grid) {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 190px));
+                justify-content: space-between;
+                gap: 11px;
+            }
+
+            .fx-home-v2 .home-artists .artists-grid:not(.is-list):not(.is-compact-grid) .hx-artist-card {
+                min-width: 0;
+                padding: 9px;
+                border-radius: 14px;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .liked-page,
+            .playlist-library-page,
+            .playlist-detail-page {
+                width: 100%;
+                max-width: none;
+                margin-left: 0;
+                margin-right: 0;
+                padding-left: clamp(18px, 1.8vw, 34px);
+                padding-right: clamp(18px, 1.8vw, 34px);
+            }
+
+            .liked-library {
+                width: 100%;
+                max-width: none;
+            }
+
+            .playlist-library-feature {
+                grid-template-columns: minmax(0, 1fr) 280px;
+                gap: clamp(18px, 2vw, 32px);
+                padding-inline: clamp(22px, 2.5vw, 42px);
+            }
+
+            .playlist-library-feature-art {
+                min-width: 0;
+            }
+
+            .playlist-collection-grid:not(.is-list):not(.is-compact-grid) {
+                grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+                align-items: stretch;
+                gap: 14px;
+            }
+
+            .playlist-collection-grid:not(.is-list):not(.is-compact-grid) .playlist-collection-card {
+                min-width: 0;
+                display: grid;
+                grid-template-columns: minmax(0, 1fr);
+                align-content: start;
+                gap: 0;
+                padding: 12px;
+                border-radius: 16px;
+            }
+
+            .playlist-collection-grid:not(.is-list):not(.is-compact-grid) .playlist-collection-open {
+                min-width: 0;
+                display: grid;
+                grid-template-columns: clamp(112px, 10vw, 160px) minmax(0, 1fr);
+                align-items: center;
+                gap: 14px;
+            }
+
+            .playlist-collection-grid:not(.is-list):not(.is-compact-grid) .playlist-collection-art {
+                width: 100%;
+                margin: 0;
+                border-radius: 11px;
+            }
+
+            .playlist-collection-grid:not(.is-list):not(.is-compact-grid) .playlist-collection-copy {
+                min-width: 0;
+                padding: 0;
+            }
+
+            .playlist-collection-grid:not(.is-list):not(.is-compact-grid) .playlist-collection-title .title-text {
+                font-size: .9rem;
+            }
+
+            .playlist-collection-grid:not(.is-list):not(.is-compact-grid) .playlist-collection-actions {
+                min-height: 42px;
+                margin-top: 10px;
+                padding: 9px 0 0;
+                border-top: 1px solid rgba(255, 255, 255, .06);
+            }
+
+            .playlist-collection-grid:not(.is-list):not(.is-compact-grid) .playlist-collection-play,
+            .playlist-collection-grid:not(.is-list):not(.is-compact-grid) .playlist-collection-delete {
+                min-height: 38px;
+            }
+        }
+
+        /* A roomier, higher-contrast desktop command bar. */
+        @media (min-width: 769px) {
+            :root {
+                --desktop-command-height: 78px;
+            }
+
+            body {
+                grid-template-rows: var(--desktop-command-height) minmax(0, 1fr) var(--desktop-player-height);
+            }
+
+            .sidebar {
+                height: var(--desktop-command-height);
+                min-height: var(--desktop-command-height);
+                gap: clamp(10px, 1.1vw, 18px);
+                padding-inline: clamp(16px, 2vw, 34px);
+                border-bottom-color: rgba(215, 183, 101, .13);
+                background: #111214;
+                box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
+            }
+
+            .sidebar-logo-block {
+                width: clamp(174px, 15vw, 218px);
+                height: 48px;
+                gap: 9px;
+                padding-right: clamp(10px, 1.1vw, 18px);
+            }
+
+            .sidebar-logo-block .logo {
+                gap: 9px;
+            }
+
+            .sidebar-logo-block .logo-icon,
+            .sidebar-logo-block .logo-icon img {
+                width: 38px;
+                height: 38px;
+            }
+
+            .sidebar-logo-block .logo-word {
+                font-size: 1.02rem;
+                letter-spacing: .075rem;
+            }
+
+            .sidebar-logo-block .sync-pill {
+                max-width: 92px;
+                padding: 4px 7px;
+                font-size: .56rem;
+            }
+
+            .sidebar-nav-block {
+                gap: clamp(3px, .35vw, 6px);
+            }
+
+            .sidebar .nav-btn {
+                min-height: 48px;
+                gap: 8px;
+                padding-inline: clamp(9px, .9vw, 15px);
+                border-radius: 13px;
+                color: rgba(247, 247, 245, .76);
+                font-size: clamp(.72rem, .75vw, .82rem);
+                font-weight: 700;
+            }
+
+            .sidebar .nav-btn .nav-icon-wrap {
+                width: 19px;
+                height: 19px;
+                flex-basis: 19px;
+                color: rgba(247, 247, 245, .62);
+            }
+
+            .sidebar .nav-btn .nav-icon-wrap svg {
+                width: 18px;
+                height: 18px;
+                stroke-width: 1.9;
+            }
+
+            .sidebar .nav-btn:hover {
+                color: #fff;
+                border-color: rgba(255, 255, 255, .09);
+                background: rgba(255, 255, 255, .055);
+                transform: none;
+            }
+
+            .sidebar .nav-btn.active {
+                color: #f3d987;
+                border-color: rgba(215, 183, 101, .29);
+                background: rgba(215, 183, 101, .13);
+                box-shadow: inset 0 -2px 0 rgba(215, 183, 101, .8);
+            }
+
+            .sidebar .nav-btn.active .nav-icon-wrap {
+                color: #f3d987;
+            }
+
+            .desktop-header-search {
+                min-width: 190px;
+                max-width: none;
+                height: 46px;
+                flex: 1 1 260px;
+                margin: 0 10px 0 clamp(10px, 1.2vw, 20px);
+            }
+
+            .desktop-header-search input {
+                height: 46px;
+                padding-left: 44px;
+                border-radius: 14px;
+                border-color: rgba(255, 255, 255, .095);
+                background: #191a1c;
+                font-size: .84rem;
+            }
+
+            .desktop-header-search .search-icon {
+                left: 15px;
+            }
+
+            .desktop-header-search .search-clear {
+                right: 10px;
+                width: 30px;
+                height: 30px;
+            }
+
+            .sidebar-account-block {
+                min-width: 42px;
+                gap: 10px;
+            }
+
+            .sidebar-account-block .google-btn,
+            .sidebar-account-block .profile-avatar-btn {
+                width: 44px;
+                height: 44px;
+                min-height: 44px;
+                flex-basis: 44px;
+            }
+
+            .sidebar-account-block .google-btn {
+                border-radius: 14px;
+                color: rgba(255, 255, 255, .8);
+                background: rgba(255, 255, 255, .045);
+            }
+
+            .sidebar-account-block .google-btn:hover {
+                transform: none;
+                border-color: rgba(215, 183, 101, .28);
+                background: rgba(215, 183, 101, .09);
+            }
+
+            .sidebar-account-block .user-bar-info {
+                max-width: 154px;
+            }
+
+            .sidebar-account-block .user-bar-name {
+                font-size: .75rem;
+            }
+
+            .sidebar-account-block .user-bar-email {
+                font-size: .64rem;
+            }
+
+            .sidebar .nav-btn:focus-visible,
+            .desktop-header-search input:focus-visible,
+            .sidebar-account-block button:focus-visible {
+                outline: none;
+                box-shadow: 0 0 0 3px rgba(215, 183, 101, .18);
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 1100px) {
+            .sidebar {
+                gap: 8px;
+                padding-inline: 10px;
+            }
+
+            .sidebar-logo-block {
+                width: 46px;
+                min-width: 46px;
+                max-width: 46px;
+                justify-content: center;
+                padding: 0;
+                border-right: 0;
+            }
+
+            .sidebar-logo-block .logo-wordmark,
+            .sidebar-logo-block .sync-pill {
+                display: none !important;
+            }
+
+            .sidebar-nav-block {
+                gap: 3px;
+            }
+
+            .sidebar .nav-btn {
+                width: 44px;
+                min-width: 44px;
+                height: 48px;
+                gap: 0;
+                padding: 0;
+                font-size: 0;
+            }
+
+            .desktop-header-search {
+                min-width: 140px;
+                margin-left: 4px;
+                margin-right: 4px;
+            }
+
+            .sidebar-account-block .user-bar-info {
+                display: none !important;
+            }
+        }
+
+        @media (min-width: 1101px) and (max-width: 1320px) {
+            .sidebar-logo-block {
+                width: 164px;
+                padding-right: 8px;
+            }
+
+            .sidebar-logo-block .sync-pill {
+                display: none !important;
+            }
+
+            .sidebar .nav-btn {
+                gap: 5px;
+                padding-inline: 8px;
+            }
+
+            .desktop-header-search {
+                min-width: 150px;
+                flex-basis: 180px;
+                margin-left: 10px;
+            }
+
+            .sidebar-account-block .user-bar-info {
+                display: none !important;
+            }
+        }
+
+        /* Current track: cyan/lime orbit + a moving light sweep. */
+        .song-row.playing,
+        .playlist-song-row.playing,
+        .fav-song-row.playing {
+            position: relative !important;
+            isolation: isolate;
+            overflow: hidden;
+            border-color: rgba(54, 224, 229, .42) !important;
+            background: linear-gradient(104deg, rgba(26, 192, 197, .12), rgba(174, 239, 53, .055) 54%, rgba(20, 24, 22, .94)) !important;
+            box-shadow: inset 3px 0 0 #35e1dc, 0 0 22px rgba(42, 217, 215, .08) !important;
+        }
+
+        .song-row.playing::before,
+        .playlist-song-row.playing::before,
+        .fav-song-row.playing::before {
+            content: "";
+            position: absolute;
+            z-index: 0;
+            top: 0;
+            bottom: 0;
+            left: -32%;
+            width: 27%;
+            pointer-events: none;
+            background: linear-gradient(90deg, transparent, rgba(44, 223, 224, .1), rgba(201, 255, 70, .14), transparent);
+            transform: skewX(-18deg);
+            animation: fxCurrentTrackSweep 3.8s ease-in-out infinite;
+        }
+
+        .song-row.playing > *,
+        .playlist-song-row.playing > *,
+        .fav-song-row.playing > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .song-row.playing .song-row-text h4,
+        .playlist-song-row.playing .ps-text h4,
+        .fav-song-row.playing .fav-song-text h4 {
+            color: #d7ff75 !important;
+            text-shadow: 0 0 16px rgba(52, 225, 218, .2);
+        }
+
+        .song-row.playing .song-num,
+        .playlist-song-row.playing .ps-num,
+        .fav-song-row.playing .fav-song-num {
+            position: relative;
+            display: grid;
+            place-items: center;
+            color: transparent !important;
+            font-size: 0 !important;
+        }
+
+        .song-row.playing .song-num .eq-bars,
+        .playlist-song-row.playing .ps-num .eq-bars,
+        .fav-song-row.playing .fav-song-num .eq-bars {
+            display: none !important;
+        }
+
+        .song-row.playing .song-num::before,
+        .playlist-song-row.playing .ps-num::before,
+        .fav-song-row.playing .fav-song-num::before {
+            content: "";
+            width: 19px;
+            height: 19px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, #35e1dc 0 23%, transparent 23% 37%, #c8f542 37% 66%, transparent 66% 78%, #35e1dc 78% 100%);
+            animation: fxCurrentTrackOrbit 2.2s linear infinite;
+            filter: drop-shadow(0 0 5px rgba(53, 225, 220, .48));
+        }
+
+        .song-row.playing .song-num::after,
+        .playlist-song-row.playing .ps-num::after,
+        .fav-song-row.playing .fav-song-num::after {
+            content: "";
+            position: absolute;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #d7ff75;
+            box-shadow: 0 0 10px rgba(200, 245, 66, .8);
+        }
+
+        @keyframes fxCurrentTrackSweep {
+            0%, 12% { left: -32%; opacity: 0; }
+            24% { opacity: .9; }
+            76% { opacity: .8; }
+            100% { left: 112%; opacity: 0; }
+        }
+
+        @keyframes fxCurrentTrackOrbit {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .song-row.playing::before,
+            .playlist-song-row.playing::before,
+            .fav-song-row.playing::before,
+            .song-row.playing .song-num::before,
+            .playlist-song-row.playing .ps-num::before,
+            .fav-song-row.playing .fav-song-num::before {
+                animation: none !important;
+            }
+        }
     </style>
 </head>
 
@@ -30535,15 +31296,6 @@ title: "Bore",
             const likedPool = songPool.filter((song) => likedSongs.has(song.file));
             const recommendationSeed = likedPool.length ? likedPool : songPool;
             const recommendSongs = [...recommendationSeed].sort((a, b) => (b.plays || 0) - (a.plays || 0) || a.artistName.localeCompare(b.artistName)).slice(0, 8);
-            const albumGroups = [...songPool.reduce((map, song) => {
-                const album = deps.deriveSongAlbum(song, song.artistName);
-                const id = `${album}|${song.artistName}`;
-                if (!map.has(id)) map.set(id, { album, artistName: song.artistName, poster: song.poster, songs: [], plays: 0 });
-                const group = map.get(id);
-                group.songs.push(song);
-                group.plays += song.plays || song.playCount || 0;
-                return map;
-            }, new Map()).values()].sort((a, b) => b.songs.length - a.songs.length || b.plays - a.plays || a.album.localeCompare(b.album)).slice(0, 6);
             const onDeckSongs = recentSongs.length ? recentSongs : trendingSongs.slice(0, 6);
             const leadSongs = [featuredSong, ...trendingSongs, ...recommendSongs].filter(Boolean);
             const stationSongs = leadSongs.filter((song, index, arr) => arr.findIndex((item) => item.file === song.file) === index).slice(0, 4);
@@ -30554,7 +31306,6 @@ title: "Bore",
             const miniRowHTML = (song, useHistory = false, icon = 'plus') => `<div class="home-mini-row hx-row" data-file="${deps.escH(song.file)}" onclick="${useHistory ? historyClick(song) : playClick(song)}"><img src="${deps.escH(song.poster)}" onerror="this.style.background='var(--surface3)'" loading="lazy"><div class="home-text"><div class="home-title">${deps.songTitleHTML(song)}</div><div class="home-meta">${deps.escH(song.artistName || '')}</div></div><button class="home-icon-action" onclick="event.stopPropagation();addSongToQueueByFile('${deps.escA(song.file)}', false)" title="Add to queue">${deps.uiIcon(icon)}</button></div>`;
             const trendCardHTML = (song, i) => `<div class="hx-trend-card" data-file="${deps.escH(song.file)}" onclick="${playClick(song)}"><div class="hx-trend-rank">${String(i + 1).padStart(2, '0')}</div><img src="${deps.escH(song.poster)}" onerror="this.style.background='var(--surface3)'" loading="lazy"><div class="home-text"><div class="home-title">${deps.songTitleHTML(song)}</div><div class="home-meta">${deps.escH(song.artistName)} - ${song.plays || song.playCount || 0} plays</div></div><button class="home-icon-action" onclick="event.stopPropagation();addSongToQueueByFile('${deps.escA(song.file)}', false)" title="Add to queue">${deps.uiIcon('list-plus')}</button></div>`;
             const recCardHTML = (song, i) => `<div class="hx-rec-card" data-file="${deps.escH(song.file)}" onclick="${playClick(song)}"><div class="hx-rec-art"><img src="${deps.escH(song.poster)}" onerror="this.style.background='var(--surface3)'" loading="lazy"><button class="card-play-btn" onclick="event.stopPropagation();${playClick(song)}">${deps.uiIcon('play')}</button></div><div class="home-title">${deps.songTitleHTML(song)}</div><div class="home-meta">${deps.escH(song.artistName || '')}${i === 0 ? ' - Prime pick' : ''}</div></div>`;
-            const albumCardHTML = (album) => `<div class="home-album-card hx-album-card" data-file="${deps.escH(album.songs[0]?.file || '')}" onclick="${playClick(album.songs[0])}"><img src="${deps.escH(album.poster)}" onerror="this.style.background='var(--surface3)'" loading="lazy"><div class="home-album-title"><span class="title-with-badge"><span class="title-text">${deps.escH(album.album)}</span>${deps.collectionNewBadgeHTML(album.songs)}</span></div><div class="home-album-meta">${deps.escH(album.artistName)} - ${album.songs.length} track${album.songs.length !== 1 ? 's' : ''}</div></div>`;
             const moodTilesHTML = [
                 { icon: 'heart', title: 'Favorites', meta: `<span data-home-liked-count>${likedSongs.size}</span> saved`, action: 'showLikedSongs()' },
                 { icon: 'list-music', title: 'Playlists', meta: `${Object.keys(deps.getPlaylists() || {}).length} collections`, action: 'showPlaylists()' },
@@ -30634,13 +31385,9 @@ title: "Bore",
                         ${recListSongs.map((song, i) => recCardHTML(song, i)).join('') || '<div class="home-empty-note">No recommendations yet.</div>'}
                     </div>
                 </section>
-                <section class="home-section">
-                    <div class="home-section-headline"><div><div class="home-section-kicker">${deps.uiIcon('disc-3')}<span>New Energy</span></div><div class="home-section-title">Albums & Collections</div></div><div class="home-section-meta">${albumGroups.length} Picks</div></div>
-                    <div class="home-album-grid home-rail">${albumGroups.map((album) => albumCardHTML(album)).join('') || '<div class="home-empty-note">No albums available.</div>'}</div>
-                </section>
                 <section class="home-section home-artists">
-                    <div class="home-section-headline"><div><div class="home-section-kicker">${deps.uiIcon('users')}<span>Spotlight</span></div><div class="home-section-title">Popular Artists</div></div><div class="artist-view-controls"><div class="artist-view-toggle" role="group" aria-label="Artist view"><button class="artist-view-option${getArtistViewMode() === 'grid' ? ' is-active' : ''}" type="button" data-artist-view-mode="grid" aria-label="Show artists as cards" aria-pressed="${getArtistViewMode() === 'grid'}" title="Cards" onclick="setArtistViewMode('grid')">${deps.uiIcon('layout-grid')}</button><button class="artist-view-option${getArtistViewMode() === 'list' ? ' is-active' : ''}" type="button" data-artist-view-mode="list" aria-label="Show artists as rows" aria-pressed="${getArtistViewMode() === 'list'}" title="List" onclick="setArtistViewMode('list')">${deps.uiIcon('list')}</button></div><div class="home-section-meta">${keys.length} Artists</div></div></div>
-                    <div class="artists-grid${getArtistViewMode() === 'list' ? ' is-list' : ''}">
+                    <div class="home-section-headline"><div><div class="home-section-kicker">${deps.uiIcon('users')}<span>Spotlight</span></div><div class="home-section-title">Popular Artists</div></div><div class="artist-view-controls">${viewModeControlHTML('artist', getArtistViewMode(), 'setArtistViewMode')}<div class="home-section-meta">${keys.length} Artists</div></div></div>
+                    <div class="artists-grid ${getArtistViewClass()}">
                         ${keys.map((key) => artistCardHTML(key, artistEntryByKey)).join('')}
                     </div>
                 </section>
@@ -33222,14 +33969,38 @@ title: "Bore",
         }
 
         function getPlaylistViewMode() {
-            return localStorage.getItem('falcon_playlist_view_mode') === 'list' ? 'list' : 'grid';
+            const savedMode = localStorage.getItem('falcon_playlist_view_mode');
+            return ['grid', 'tiles', 'compact', 'list'].includes(savedMode) ? savedMode : 'grid';
+        }
+
+        function getPlaylistViewClass(mode = getPlaylistViewMode()) {
+            if (mode === 'list') return ' is-list';
+            if (mode === 'compact') return ' is-list is-compact-list';
+            if (mode === 'tiles') return ' is-compact-grid';
+            return '';
+        }
+
+        function viewModeControlHTML(scope, activeMode, setModeFunction) {
+            const options = [
+                { mode: 'list', icon: 'align-justify', title: 'List', label: 'Show as list' },
+                { mode: 'compact', icon: 'list', title: 'Compact list', label: 'Show as compact list' },
+                { mode: 'tiles', icon: 'grid-3x3', title: 'Compact grid', label: 'Show as compact grid' },
+                { mode: 'grid', icon: 'layout-grid', title: 'Cards', label: 'Show as cards' }
+            ];
+            const capitalizedScope = scope === 'artist' ? 'Artist' : 'Playlist';
+            return `<div class="view-as-control"><span class="view-as-label">View as</span><div class="${scope}-view-toggle" role="group" aria-label="${capitalizedScope} view">
+                ${options.map((option) => `<button class="${scope}-view-option${activeMode === option.mode ? ' is-active' : ''}" type="button" data-${scope}-view-mode="${option.mode}" aria-label="${option.label}" aria-pressed="${activeMode === option.mode}" title="${option.title}" onclick="${setModeFunction}('${option.mode}')">${uiIcon(option.icon)}</button>`).join('')}
+            </div></div>`;
         }
 
         function setPlaylistViewMode(mode) {
-            const nextMode = mode === 'list' ? 'list' : 'grid';
+            const nextMode = ['grid', 'tiles', 'compact', 'list'].includes(mode) ? mode : 'grid';
             localStorage.setItem('falcon_playlist_view_mode', nextMode);
             const grid = document.querySelector('.playlist-collection-grid');
-            if (grid) grid.classList.toggle('is-list', nextMode === 'list');
+            if (grid) {
+                grid.classList.remove('is-list', 'is-compact-list', 'is-compact-grid');
+                grid.classList.add(...getPlaylistViewClass(nextMode).trim().split(/\s+/).filter(Boolean));
+            }
             document.querySelectorAll('[data-playlist-view-mode]').forEach((button) => {
                 const isActive = button.dataset.playlistViewMode === nextMode;
                 button.classList.toggle('is-active', isActive);
@@ -33238,15 +34009,24 @@ title: "Bore",
         }
 
         function getArtistViewMode() {
-            return localStorage.getItem('falcon_artist_view_mode') === 'list' ? 'list' : 'grid';
+            const savedMode = localStorage.getItem('falcon_artist_view_mode');
+            return ['grid', 'tiles', 'compact', 'list'].includes(savedMode) ? savedMode : 'grid';
+        }
+
+        function getArtistViewClass(mode = getArtistViewMode()) {
+            if (mode === 'list') return 'is-list';
+            if (mode === 'compact') return 'is-list is-compact-list';
+            if (mode === 'tiles') return 'is-compact-grid';
+            return '';
         }
 
         function setArtistViewMode(mode) {
-            const nextMode = mode === 'list' ? 'list' : 'grid';
+            const nextMode = ['grid', 'tiles', 'compact', 'list'].includes(mode) ? mode : 'grid';
             localStorage.setItem('falcon_artist_view_mode', nextMode);
             const grid = document.querySelector('.home-artists .artists-grid');
             if (grid) {
-                grid.classList.toggle('is-list', nextMode === 'list');
+                grid.classList.remove('is-list', 'is-compact-list', 'is-compact-grid');
+                grid.classList.add(...getArtistViewClass(nextMode).split(/\s+/).filter(Boolean));
                 grid.scrollLeft = 0;
                 grid.scrollTop = 0;
                 requestAnimationFrame(() => {
@@ -33321,15 +34101,12 @@ title: "Bore",
                                 <p>${ids.length ? 'Pick up right where the mood takes you.' : 'Your next favorite mix starts with one song.'}</p>
                             </div>
                             <div class="playlist-library-shelf-controls">
-                                <div class="playlist-view-toggle" role="group" aria-label="Playlist view">
-                                    <button class="playlist-view-option${getPlaylistViewMode() === 'grid' ? ' is-active' : ''}" type="button" data-playlist-view-mode="grid" aria-label="Show playlists as cards" aria-pressed="${getPlaylistViewMode() === 'grid'}" title="Cards" onclick="setPlaylistViewMode('grid')">${uiIcon('layout-grid')}</button>
-                                    <button class="playlist-view-option${getPlaylistViewMode() === 'list' ? ' is-active' : ''}" type="button" data-playlist-view-mode="list" aria-label="Show playlists as rows" aria-pressed="${getPlaylistViewMode() === 'list'}" title="List" onclick="setPlaylistViewMode('list')">${uiIcon('list')}</button>
-                                </div>
+                                ${viewModeControlHTML('playlist', getPlaylistViewMode(), 'setPlaylistViewMode')}
                                 <span class="playlist-library-count">${ids.length} total</span>
                             </div>
                         </div>
                         ${ids.length
-                            ? `<div class="playlist-collection-grid${getPlaylistViewMode() === 'list' ? ' is-list' : ''}">${ids.map((id) => playlistCardHTML(id)).join('')}</div>`
+                            ? `<div class="playlist-collection-grid${getPlaylistViewClass()}">${ids.map((id) => playlistCardHTML(id)).join('')}</div>`
                             : `<div class="playlist-library-empty">
                                     <div class="playlist-library-empty-art" aria-hidden="true">${uiIcon('disc-3')}</div>
                                     <div>
