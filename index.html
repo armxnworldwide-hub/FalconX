@@ -28405,6 +28405,25 @@
                 animation: none !important;
             }
         }
+
+        @media (min-width: 769px) {
+            .lyrics-panel-head[data-lyrics-drag-handle] {
+                cursor: grab;
+                touch-action: none;
+                user-select: none;
+                -webkit-user-select: none;
+            }
+
+            .lyrics-panel.is-dragging {
+                transition: none !important;
+                user-select: none;
+                -webkit-user-select: none;
+            }
+
+            .lyrics-panel.is-dragging .lyrics-panel-head {
+                cursor: grabbing;
+            }
+        }
     </style>
 </head>
 
@@ -28703,7 +28722,7 @@
 
     <div class="lyrics-panel-backdrop" id="lyricsPanelBackdrop" onclick="closeLyricsPanel()"></div>
     <aside class="lyrics-panel" id="lyricsPanel" aria-hidden="true" aria-label="Lyrics panel">
-        <div class="lyrics-panel-head">
+        <div class="lyrics-panel-head" data-lyrics-drag-handle tabindex="0" aria-label="Lyrics panel position. Drag to move, or use arrow keys. Home resets position." title="Drag to move · Arrow keys to position · Home to reset">
             <div class="lyrics-panel-heading">
                 <span class="lyrics-panel-kicker"><i data-lucide="music-2" aria-hidden="true"></i><span>Now playing</span><span class="lyrics-panel-live-dot" aria-hidden="true"></span></span>
                 <div class="lyrics-panel-title">
@@ -38553,6 +38572,102 @@ title: "Bore",
                 lyricsFollowBtn.classList.toggle('active', lyricsPanelFollow);
                 lyricsFollowBtn.setAttribute('aria-pressed', String(lyricsPanelFollow));
             }
+        }
+
+        const lyricsPanelDragHandle = lyricsPanel?.querySelector('[data-lyrics-drag-handle]');
+        const lyricsPanelPositionKey = 'eq_lyrics_panel_position_v1';
+        let lyricsPanelDragState = null;
+
+        function canMoveLyricsPanel() {
+            return window.innerWidth >= 769 && !!lyricsPanel;
+        }
+
+        function clampLyricsPanelPosition(left, top) {
+            const panelRect = lyricsPanel.getBoundingClientRect();
+            const playerTop = document.querySelector('.player')?.getBoundingClientRect().top ?? window.innerHeight;
+            const maxLeft = Math.max(8, window.innerWidth - panelRect.width - 8);
+            const maxTop = Math.max(8, playerTop - panelRect.height - 8);
+            return {
+                left: Math.max(8, Math.min(maxLeft, left)),
+                top: Math.max(8, Math.min(maxTop, top)),
+            };
+        }
+
+        function setLyricsPanelPosition(left, top, persist = true) {
+            if (!canMoveLyricsPanel()) return;
+            const position = clampLyricsPanelPosition(left, top);
+            lyricsPanel.style.left = `${position.left}px`;
+            lyricsPanel.style.top = `${position.top}px`;
+            lyricsPanel.style.right = 'auto';
+            lyricsPanel.style.bottom = 'auto';
+            if (persist) {
+                try { localStorage.setItem(lyricsPanelPositionKey, JSON.stringify(position)); } catch (error) {}
+            }
+        }
+
+        function restoreLyricsPanelPosition() {
+            if (!canMoveLyricsPanel() || lyricsPanelDragState) return;
+            try {
+                const saved = JSON.parse(localStorage.getItem(lyricsPanelPositionKey) || 'null');
+                if (Number.isFinite(saved?.left) && Number.isFinite(saved?.top)) {
+                    setLyricsPanelPosition(saved.left, saved.top, false);
+                }
+            } catch (error) {}
+        }
+
+        function resetLyricsPanelPosition() {
+            if (!lyricsPanel) return;
+            try { localStorage.removeItem(lyricsPanelPositionKey); } catch (error) {}
+            lyricsPanel.style.removeProperty('left');
+            lyricsPanel.style.removeProperty('top');
+            lyricsPanel.style.removeProperty('right');
+            lyricsPanel.style.removeProperty('bottom');
+        }
+
+        if (lyricsPanelDragHandle && lyricsPanel) {
+            lyricsPanelDragHandle.addEventListener('pointerdown', (event) => {
+                if (!canMoveLyricsPanel() || event.button !== 0 || event.target.closest('button')) return;
+                const rect = lyricsPanel.getBoundingClientRect();
+                lyricsPanelDragState = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, left: rect.left, top: rect.top };
+                lyricsPanel.classList.add('is-dragging');
+                lyricsPanelDragHandle.setPointerCapture(event.pointerId);
+                event.preventDefault();
+            });
+            lyricsPanelDragHandle.addEventListener('pointermove', (event) => {
+                if (!lyricsPanelDragState || event.pointerId !== lyricsPanelDragState.pointerId) return;
+                setLyricsPanelPosition(
+                    lyricsPanelDragState.left + event.clientX - lyricsPanelDragState.startX,
+                    lyricsPanelDragState.top + event.clientY - lyricsPanelDragState.startY,
+                    false
+                );
+            });
+            const finishLyricsPanelDrag = (event) => {
+                if (!lyricsPanelDragState || event.pointerId !== lyricsPanelDragState.pointerId) return;
+                lyricsPanelDragState = null;
+                lyricsPanel.classList.remove('is-dragging');
+                const rect = lyricsPanel.getBoundingClientRect();
+                setLyricsPanelPosition(rect.left, rect.top, true);
+            };
+            lyricsPanelDragHandle.addEventListener('pointerup', finishLyricsPanelDrag);
+            lyricsPanelDragHandle.addEventListener('pointercancel', finishLyricsPanelDrag);
+            lyricsPanelDragHandle.addEventListener('keydown', (event) => {
+                if (!canMoveLyricsPanel() || event.target.closest('button')) return;
+                if (event.key === 'Home') {
+                    event.preventDefault();
+                    resetLyricsPanelPosition();
+                    return;
+                }
+                const step = event.shiftKey ? 48 : 16;
+                const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+                const move = moves[event.key];
+                if (!move) return;
+                event.preventDefault();
+                const rect = lyricsPanel.getBoundingClientRect();
+                setLyricsPanelPosition(rect.left + move[0], rect.top + move[1]);
+            });
+            lyricsPanelDragHandle.addEventListener('dblclick', resetLyricsPanelPosition);
+            window.addEventListener('resize', restoreLyricsPanelPosition, { passive: true });
+            restoreLyricsPanelPosition();
         }
 
         function renderLyricsPanelLines(lines, timed) {
