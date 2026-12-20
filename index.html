@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="FalconX">
-    <link rel="apple-touch-icon" href="images/falconn.jpeg">
+    <link rel="apple-touch-icon" href="images/falconx-192.png">
     <title>FalconX by @armxnworldwide</title>
     <link rel="icon" type="image/jpeg" href="images/falconn.jpeg">
     <link rel="manifest" href="./manifest.webmanifest">
@@ -26006,6 +26006,9 @@
             <button class="nav-btn" id="navAudio" onclick="renderAudioPage()" title="Audio" aria-label="Audio">
                 <span class="nav-icon-wrap"><i data-lucide="sliders-horizontal" aria-hidden="true"></i></span> Audio
             </button>
+            <button class="nav-btn" id="navSettings" onclick="renderSettingsPage()" title="Settings" aria-label="Settings">
+                <span class="nav-icon-wrap"><i data-lucide="settings-2" aria-hidden="true"></i></span> Settings
+            </button>
         </div>
 
         <div class="search-box desktop-header-search">
@@ -28506,6 +28509,15 @@ title: "Bore",
                      title: "Tareefan",
                     file: "Amber/Tareefan.mp3",
                     poster: "images/LUVR.jpeg"
+                }]
+            },
+            Banjaare: {
+                name: "Banjaare",
+                image: "images/Banjaare.jpeg",
+                songs: [{
+                    title: "Barsaat",
+                    file: "Banjaare/Barsaat.mp3",
+                    poster: "images/Barsaat.jpeg"
                 }]
             },
             bohemia: {
@@ -37567,6 +37579,7 @@ title: "Bore",
 
         function renderSettingsPage() {
             document.querySelectorAll('.nav-btn').forEach((button) => button.classList.remove('active'));
+            document.getElementById('navSettings')?.classList.add('active');
             syncMobileNavActive('');
             setMobileBack(true);
             const mainArea = document.getElementById('mainArea');
