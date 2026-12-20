@@ -36482,6 +36482,7 @@ title: "Bore",
 
         function togglePlay() {
             if (audio.paused) {
+                mediaFocusPaused = false;
                 playbackIntended = true;
                 audio.play().then(() => {
                     resumeAudioContext('toggle-play');
@@ -39760,11 +39761,20 @@ title: "Bore",
                 }
             };
             setMediaActionHandler('play', () => {
+                if (mediaFocusPaused && isPauseForOtherMediaEnabled()) {
+                    mediaFocusPaused = false;
+                    playbackIntended = true;
+                }
                 if (audio.paused) togglePlay();
                 else updateMediaSessionPlaybackState();
             });
             setMediaActionHandler('pause', () => {
-                playbackIntended = false;
+                // Browsers and operating systems deliver audio-focus interruptions
+                // through Media Session. Keep the intent so playback can return.
+                const treatAsInterruption = isPauseForOtherMediaEnabled() && !!currentSong && playbackIntended
+                    && (document.hidden || hasCompetingMediaPlayback() || mediaFocusPaused);
+                mediaFocusPaused = treatAsInterruption;
+                if (!treatAsInterruption) playbackIntended = false;
                 if (!audio.paused) audio.pause();
                 updateMediaSessionPlaybackState();
             });
