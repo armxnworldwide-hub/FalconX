@@ -28520,6 +28520,192 @@
                 white-space: nowrap;
             }
         }
+
+        .logo-mobile-credit {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar-logo-block {
+                min-width: 0;
+                gap: 8px;
+            }
+
+            .sidebar-logo-block > #syncBadge {
+                display: none !important;
+            }
+
+            #mobileAuthArea {
+                display: flex !important;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 2px;
+                min-width: 0;
+                margin-left: auto;
+            }
+
+            .mobile-profile-sync-wrap {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 2px;
+                width: max-content;
+            }
+
+            .mobile-profile-sync-wrap:has(#mobileUserBtn[style*="display:none"]),
+            .mobile-profile-sync-wrap:has(#mobileUserBtn[style*="display: none"]) {
+                display: none;
+            }
+
+            #mobileSyncBadge {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 3px;
+                width: max-content;
+                min-width: 0;
+                max-width: none;
+                min-height: 12px;
+                margin: 0;
+                padding: 2px 5px;
+                border-radius: 999px;
+                font-size: .39rem;
+                line-height: 1;
+                white-space: nowrap;
+            }
+
+            #mobileSyncBadge .sync-dot {
+                width: 4px;
+                height: 4px;
+                flex: 0 0 4px;
+            }
+
+            #mobileSyncLabel {
+                display: inline;
+                white-space: nowrap;
+            }
+
+            .sidebar-logo-block .logo {
+                min-width: max-content;
+                flex: 0 0 auto;
+                gap: 6px;
+            }
+
+            .sidebar-logo-block .logo-icon,
+            .sidebar-logo-block .logo-icon img {
+                width: 32px;
+                height: 32px;
+            }
+
+            .sidebar-logo-block .logo-wordmark {
+                display: flex !important;
+                flex: 0 0 auto;
+                min-width: max-content;
+                gap: 3px;
+            }
+
+            .sidebar-logo-block .logo-word {
+                color: #e9faff !important;
+                font-family: Arial, Helvetica, sans-serif !important;
+                font-size: 1rem;
+                font-style: italic;
+                font-weight: 800;
+                letter-spacing: .055em;
+                line-height: 1;
+            }
+
+            .sidebar-logo-block .logo-word .logo-a {
+                color: #c8f542;
+                text-shadow: 0 0 10px rgba(200, 245, 66, .3);
+            }
+
+            .sidebar-logo-block .logo-word .logo-x {
+                color: #45dce8;
+                text-shadow: 0 0 10px rgba(69, 220, 232, .3);
+            }
+
+            .sidebar-logo-block .logo-letter {
+                display: inline-block;
+                opacity: 0;
+                animation: falconWordmarkType .24s cubic-bezier(.2, .75, .25, 1) forwards;
+            }
+
+            .sidebar-logo-block .logo-letter.logo-f { animation-delay: .04s; }
+            .sidebar-logo-block .logo-letter.logo-a { animation-delay: .13s; }
+            .sidebar-logo-block .logo-letter.logo-l { animation-delay: .22s; }
+            .sidebar-logo-block .logo-letter.logo-c { animation-delay: .31s; }
+            .sidebar-logo-block .logo-letter.logo-o { animation-delay: .4s; }
+            .sidebar-logo-block .logo-letter.logo-n { animation-delay: .49s; }
+            .sidebar-logo-block .logo-letter.logo-x { animation-delay: .58s; }
+
+            @keyframes falconWordmarkType {
+                from { opacity: 0; transform: translateY(5px); filter: blur(2px); }
+                to { opacity: 1; transform: translateY(0); filter: blur(0); }
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                .sidebar-logo-block .logo-letter {
+                    opacity: 1;
+                    animation: none;
+                }
+            }
+
+            .sidebar-logo-block .logo-sub {
+                display: none !important;
+            }
+
+            .logo-mobile-credit {
+                display: block !important;
+                width: max-content;
+                color: rgba(215, 229, 232, .72) !important;
+                font-family: 'Manrope', sans-serif;
+                font-size: .39rem;
+                font-style: normal;
+                font-weight: 600;
+                letter-spacing: .01em;
+                line-height: 1.2;
+                text-decoration: none !important;
+                white-space: nowrap !important;
+            }
+
+            .logo-mobile-credit strong {
+                color: #7ee8e4 !important;
+                font-weight: 800;
+            }
+
+            .sidebar-logo-block .sync-pill {
+                flex: 0 0 auto;
+                min-width: 82px;
+                max-width: none;
+                padding: 3px 6px;
+                white-space: nowrap;
+            }
+
+            .sidebar-logo-block .sync-pill #syncLabel {
+                white-space: nowrap;
+            }
+
+            .logo-mobile-credit:focus-visible {
+                outline: 2px solid #45dce8;
+                outline-offset: 2px;
+                border-radius: 2px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            #mobileSyncBadge {
+                min-width: 10px;
+                width: 10px;
+                justify-content: center;
+                padding: 4px;
+            }
+
+            #mobileSyncLabel {
+                display: none;
+            }
+        }
     </style>
 </head>
 
@@ -28565,8 +28751,9 @@
             <div class="logo">
                 <div class="logo-icon"><img src="images/falconn.jpeg" alt="FalconX"></div>
                 <div class="logo-wordmark">
-                    <span class="logo-word">F<span class="logo-a">a</span>lcon<span class="logo-x">X</span></span>
+                    <span class="logo-word" aria-label="FalconX"><span class="logo-letter logo-f">F</span><span class="logo-letter logo-a">a</span><span class="logo-letter logo-l">l</span><span class="logo-letter logo-c">c</span><span class="logo-letter logo-o">o</span><span class="logo-letter logo-n">n</span><span class="logo-letter logo-x">X</span></span>
                     <span class="logo-sub">Premium Audio Platform</span>
+                    <a class="logo-mobile-credit" href="https://www.instagram.com/armxnworldwide/" target="_blank" rel="noopener noreferrer" aria-label="Created by @armxnworldwide on Instagram">Created by <strong>@armxnworldwide</strong></a>
                 </div>
             </div>
 
@@ -28596,9 +28783,15 @@
                 </span>
                 Sign in
             </button>
-            <button class="mobile-user-avatar-btn" id="mobileUserBtn" style="display:none" onclick="showMobileUserMenu()">
-                <img id="mobileUserAvatar" src="" alt="User">
-            </button>
+            <div class="mobile-profile-sync-wrap">
+                <button class="mobile-user-avatar-btn" id="mobileUserBtn" style="display:none" onclick="showMobileUserMenu()">
+                    <img id="mobileUserAvatar" src="" alt="User">
+                </button>
+                <div class="sync-pill mobile-profile-sync" id="mobileSyncBadge" aria-live="polite" aria-label="Sync status">
+                    <div class="sync-dot" id="mobileSyncDot" aria-hidden="true"></div>
+                    <span id="mobileSyncLabel">Offline</span>
+                </div>
+            </div>
 
         </div>
 
@@ -40662,6 +40855,29 @@ title: "Bore",
             if (typeof preferences.resumePlayback === 'boolean' && preferences.resumePlayback !== isResumePlaybackEnabled()) setResumePlaybackEnabled(preferences.resumePlayback);
             if (typeof preferences.pauseForOtherMedia === 'boolean' && preferences.pauseForOtherMedia !== isPauseForOtherMediaEnabled()) setPauseForOtherMedia(preferences.pauseForOtherMedia);
         };
+
+        const desktopSyncBadge = document.getElementById('syncBadge');
+        const mobileSyncBadge = document.getElementById('mobileSyncBadge');
+        const mobileSyncDot = document.getElementById('mobileSyncDot');
+        const mobileSyncLabel = document.getElementById('mobileSyncLabel');
+        function mirrorSyncBadgeToMobile() {
+            if (!desktopSyncBadge || !mobileSyncBadge) return;
+            mobileSyncBadge.className = `${desktopSyncBadge.className} mobile-profile-sync`;
+            const sourceDot = desktopSyncBadge.querySelector('.sync-dot');
+            if (sourceDot && mobileSyncDot) mobileSyncDot.className = sourceDot.className;
+            const sourceLabel = desktopSyncBadge.querySelector('#syncLabel');
+            if (sourceLabel && mobileSyncLabel) mobileSyncLabel.textContent = sourceLabel.textContent;
+            mobileSyncBadge.title = desktopSyncBadge.title || sourceLabel?.textContent || 'Sync status';
+        }
+        mirrorSyncBadgeToMobile();
+        if (desktopSyncBadge && mobileSyncBadge && 'MutationObserver' in window) {
+            new MutationObserver(mirrorSyncBadgeToMobile).observe(desktopSyncBadge, {
+                attributes: true,
+                childList: true,
+                characterData: true,
+                subtree: true,
+            });
+        }
 
         // -- INIT --
         initLucideSystem();
