@@ -28559,7 +28559,7 @@
                 display: none;
             }
 
-            #mobileSyncBadge {
+            #mobileAuthArea .sync-pill {
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -28576,13 +28576,13 @@
                 white-space: nowrap;
             }
 
-            #mobileSyncBadge .sync-dot {
+            #mobileAuthArea .sync-pill .sync-dot {
                 width: 4px;
                 height: 4px;
                 flex: 0 0 4px;
             }
 
-            #mobileSyncLabel {
+            #mobileAuthArea .sync-pill #syncLabel {
                 display: inline;
                 white-space: nowrap;
             }
@@ -28695,15 +28695,32 @@
         }
 
         @media (max-width: 360px) {
-            #mobileSyncBadge {
+            #mobileAuthArea .sync-pill {
                 min-width: 10px;
                 width: 10px;
                 justify-content: center;
                 padding: 4px;
             }
 
-            #mobileSyncLabel {
+            #mobileAuthArea .sync-pill #syncLabel {
                 display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .desktop-profile-dropdown.mobile-profile-dropdown {
+                width: min(260px, calc(100vw - 24px));
+                max-height: calc(100dvh - 104px) !important;
+                overflow-x: hidden;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                -webkit-overflow-scrolling: touch;
+                border-radius: 16px;
+                touch-action: pan-y;
+            }
+
+            .mobile-profile-dropdown .desktop-profile-menu-item {
+                min-height: 44px;
             }
         }
     </style>
@@ -28784,13 +28801,9 @@
                 Sign in
             </button>
             <div class="mobile-profile-sync-wrap">
-                <button class="mobile-user-avatar-btn" id="mobileUserBtn" style="display:none" onclick="showMobileUserMenu()">
+                <button class="mobile-user-avatar-btn" id="mobileUserBtn" style="display:none" onclick="showMobileUserMenu(event)" aria-label="Open profile menu" aria-haspopup="menu" aria-expanded="false">
                     <img id="mobileUserAvatar" src="" alt="User">
                 </button>
-                <div class="sync-pill mobile-profile-sync" id="mobileSyncBadge" aria-live="polite" aria-label="Sync status">
-                    <div class="sync-dot" id="mobileSyncDot" aria-hidden="true"></div>
-                    <span id="mobileSyncLabel">Offline</span>
-                </div>
             </div>
 
         </div>
@@ -35290,6 +35303,7 @@ title: "Bore",
         let playlistPickerPreviousBodyOverflow = null;
         function closeDropdown() {
             document.querySelectorAll('.profile-avatar-btn[aria-expanded="true"]').forEach((btn) => btn.setAttribute('aria-expanded', 'false'));
+            document.getElementById('mobileUserBtn')?.setAttribute('aria-expanded', 'false');
             if (openDropdownKeyHandler) {
                 document.removeEventListener('keydown', openDropdownKeyHandler);
                 openDropdownKeyHandler = null;
@@ -35519,9 +35533,12 @@ title: "Bore",
             const avatar = document.getElementById('userAvatarMain')?.src || 'images/falconn.jpeg';
             const dd = document.createElement('div');
             dd.className = 'desktop-profile-dropdown';
+            const isMobileProfileMenu = window.innerWidth <= 768 && btn.id === 'mobileUserBtn';
+            if (isMobileProfileMenu) dd.classList.add('mobile-profile-dropdown');
             dd.setAttribute('role', 'menu');
-            dd.style.top = `${rect.bottom + 10}px`;
+            dd.style.top = `${rect.bottom + (isMobileProfileMenu ? 8 : 10)}px`;
             dd.style.left = `${Math.min(window.innerWidth - 272, Math.max(12, rect.right - 260))}px`;
+            if (isMobileProfileMenu) dd.style.maxHeight = `max(220px, calc(100dvh - ${rect.bottom + 24}px))`;
             dd.innerHTML = `
                 <div class="desktop-profile-head">
                     <img src="${escH(avatar)}" alt="">
@@ -40246,9 +40263,8 @@ title: "Bore",
         }
 
    
-        window.showMobileUserMenu = () => {
-            const name = document.getElementById('userDisplayNameMain')?.textContent || 'User';
-            if (confirm(`Signed in as ${name}\n\nSwitch to another Google account?`)) switchGoogleAccount();
+        window.showMobileUserMenu = (event) => {
+            if (event?.currentTarget) window.showDesktopProfileMenu(event);
         };
 
         /* -- Audio Engine -- */
@@ -40856,28 +40872,19 @@ title: "Bore",
             if (typeof preferences.pauseForOtherMedia === 'boolean' && preferences.pauseForOtherMedia !== isPauseForOtherMediaEnabled()) setPauseForOtherMedia(preferences.pauseForOtherMedia);
         };
 
-        const desktopSyncBadge = document.getElementById('syncBadge');
-        const mobileSyncBadge = document.getElementById('mobileSyncBadge');
-        const mobileSyncDot = document.getElementById('mobileSyncDot');
-        const mobileSyncLabel = document.getElementById('mobileSyncLabel');
-        function mirrorSyncBadgeToMobile() {
-            if (!desktopSyncBadge || !mobileSyncBadge) return;
-            mobileSyncBadge.className = `${desktopSyncBadge.className} mobile-profile-sync`;
-            const sourceDot = desktopSyncBadge.querySelector('.sync-dot');
-            if (sourceDot && mobileSyncDot) mobileSyncDot.className = sourceDot.className;
-            const sourceLabel = desktopSyncBadge.querySelector('#syncLabel');
-            if (sourceLabel && mobileSyncLabel) mobileSyncLabel.textContent = sourceLabel.textContent;
-            mobileSyncBadge.title = desktopSyncBadge.title || sourceLabel?.textContent || 'Sync status';
+        const syncBadge = document.getElementById('syncBadge');
+        const sidebarLogoBlock = document.querySelector('.sidebar-logo-block');
+        const mobileProfileSyncWrap = document.querySelector('.mobile-profile-sync-wrap');
+        function placeSyncBadge() {
+            if (!syncBadge || !sidebarLogoBlock || !mobileProfileSyncWrap) return;
+            if (window.innerWidth <= 768) {
+                if (!mobileProfileSyncWrap.contains(syncBadge)) mobileProfileSyncWrap.appendChild(syncBadge);
+            } else if (!sidebarLogoBlock.contains(syncBadge)) {
+                sidebarLogoBlock.appendChild(syncBadge);
+            }
         }
-        mirrorSyncBadgeToMobile();
-        if (desktopSyncBadge && mobileSyncBadge && 'MutationObserver' in window) {
-            new MutationObserver(mirrorSyncBadgeToMobile).observe(desktopSyncBadge, {
-                attributes: true,
-                childList: true,
-                characterData: true,
-                subtree: true,
-            });
-        }
+        placeSyncBadge();
+        window.addEventListener('resize', placeSyncBadge, { passive: true });
 
         // -- INIT --
         initLucideSystem();
