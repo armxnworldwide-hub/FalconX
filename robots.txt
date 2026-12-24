@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://armxnworldwide-hub.github.io/FalconX/sitemap.xml
