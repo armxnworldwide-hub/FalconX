@@ -5,19 +5,19 @@
     <meta charset="UTF-8">
     <meta name="google-site-verification" content="RsfpUaOsnlzLusZatqcXoYlgOle9EVopasRIDgy2Wdc" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="Listen to your music, organize playlists and liked songs, and manage offline downloads with FalconX by @armxnworldwide.">
+    <meta name="description" content="FalconX is an online music player and audio platform by @armxnworldwide. Manage your music library, playlists, liked songs, and offline downloads.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://armxnworldwide-hub.github.io/FalconX/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="FalconX">
     <meta property="og:title" content="FalconX by @armxnworldwide">
-    <meta property="og:description" content="Listen to your music, organize playlists and liked songs, and manage offline downloads with FalconX by @armxnworldwide.">
+    <meta property="og:description" content="FalconX is an online music player and audio platform by @armxnworldwide. Manage your music library, playlists, liked songs, and offline downloads.">
     <meta property="og:url" content="https://armxnworldwide-hub.github.io/FalconX/">
     <meta property="og:image" content="https://armxnworldwide-hub.github.io/FalconX/images/falconx-512.png">
     <meta property="og:image:alt" content="FalconX app icon">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="FalconX by @armxnworldwide">
-    <meta name="twitter:description" content="Listen to your music, organize playlists and liked songs, and manage offline downloads with FalconX by @armxnworldwide.">
+    <meta name="twitter:description" content="FalconX is an online music player and audio platform by @armxnworldwide. Manage your music library, playlists, liked songs, and offline downloads.">
     <meta name="twitter:image" content="https://armxnworldwide-hub.github.io/FalconX/images/falconx-512.png">
     <meta name="theme-color" content="#0a0a0a">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -33,7 +33,7 @@
         "@type": "WebSite",
         "name": "FalconX",
         "url": "https://armxnworldwide-hub.github.io/FalconX/",
-        "description": "Listen to your music, organize playlists and liked songs, and manage offline downloads with FalconX by @armxnworldwide."
+        "description": "FalconX is an online music player and audio platform by @armxnworldwide. Manage your music library, playlists, liked songs, and offline downloads."
     }
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28962,7 +28962,7 @@
 
     <footer class="player">
         <div class="player-song">
-            <img class="player-poster" id="poster" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Crect width='56' height='56' fill='%23282828' rx='6'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-size='22' fill='%23535353'%3E?%3C/text%3E%3C/svg%3E"
+            <img class="player-poster" id="poster" alt="Now playing cover art" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Crect width='56' height='56' fill='%23282828' rx='6'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-size='22' fill='%23535353'%3E?%3C/text%3E%3C/svg%3E"
                 onclick="openFullPlayer()">
             <div class="player-song-main">
                 <div class="player-title-line">
@@ -29013,7 +29013,7 @@
 
     <div class="now-playing-bar" id="nowPlayingBar"></div>
     <div class="now-playing-indicator" id="nowPlayingIndicator">
-        <img class="now-playing-poster" id="nowPlayingPoster" src="" onerror="this.style.background='#282828'">
+        <img class="now-playing-poster" id="nowPlayingPoster" src="" alt="Now playing cover art" onerror="this.style.background='#282828'">
         <div class="now-playing-dot"></div>
         <div class="now-playing-text">
             <span class="now-playing-song" id="nowPlayingSong">—</span>
@@ -31600,7 +31600,7 @@ title: "Bore",
             const artist = artistEntryByKey[key];
             const playableCount = artist.songs.filter((song) => !song.unavailable).length;
             const countLabel = playableCount ? `${playableCount} tracks` : 'Coming soon';
-            return `<div class="artist-card hx-artist-card${playableCount ? '' : ' unavailable'}" onclick="openArtist('${deps.escA(key)}')"><div class="artist-card-img-wrap"><img src="${deps.escH(artist.image)}" onerror="this.style.background='#282828'" loading="lazy" decoding="async"><button class="card-play-btn" onclick="event.stopPropagation();playArtist('${deps.escA(key)}')">${deps.uiIcon('play')}</button></div><div class="artist-card-name">${deps.escH(artist.name)}</div><div class="artist-card-count">${countLabel}</div></div>`;
+            return `<div class="artist-card hx-artist-card${playableCount ? '' : ' unavailable'}" onclick="openArtist('${deps.escA(key)}')"><div class="artist-card-img-wrap"><img src="${deps.escH(artist.image)}" alt="${deps.escH(artist.name)}" onerror="this.style.background='#282828'" loading="lazy" decoding="async"><button class="card-play-btn" onclick="event.stopPropagation();playArtist('${deps.escA(key)}')">${deps.uiIcon('play')}</button></div><div class="artist-card-name">${deps.escH(artist.name)}</div><div class="artist-card-count">${countLabel}</div></div>`;
         }
 
         function loadArtists() {
@@ -31636,9 +31636,9 @@ title: "Bore",
             const libraryTrackCount = songPool.length;
             const playClick = (song) => `playSongByFile('${deps.escA(song.file)}')`;
             const historyClick = (song) => `playFromHistory('${deps.escA(song.file)}','${deps.escA(song.artistKey || '')}')`;
-            const miniRowHTML = (song, useHistory = false, icon = 'plus') => `<div class="home-mini-row hx-row" data-file="${deps.escH(song.file)}" onclick="${useHistory ? historyClick(song) : playClick(song)}"><img src="${deps.escH(song.poster)}" onerror="this.style.background='var(--surface3)'" loading="lazy"><div class="home-text"><div class="home-title">${deps.songTitleHTML(song)}</div><div class="home-meta">${deps.escH(song.artistName || '')}</div></div><button class="home-icon-action" onclick="event.stopPropagation();addSongToQueueByFile('${deps.escA(song.file)}', false)" title="Add to queue">${deps.uiIcon(icon)}</button></div>`;
-            const trendCardHTML = (song, i) => `<div class="hx-trend-card" data-file="${deps.escH(song.file)}" onclick="${playClick(song)}"><div class="hx-trend-rank">${String(i + 1).padStart(2, '0')}</div><img src="${deps.escH(song.poster)}" onerror="this.style.background='var(--surface3)'" loading="lazy"><div class="home-text"><div class="home-title">${deps.songTitleHTML(song)}</div><div class="home-meta">${deps.escH(song.artistName)} - ${song.plays || song.playCount || 0} plays</div></div><button class="home-icon-action" onclick="event.stopPropagation();addSongToQueueByFile('${deps.escA(song.file)}', false)" title="Add to queue">${deps.uiIcon('list-plus')}</button></div>`;
-            const recCardHTML = (song, i) => `<div class="hx-rec-card" data-file="${deps.escH(song.file)}" onclick="${playClick(song)}"><div class="hx-rec-art"><img src="${deps.escH(song.poster)}" onerror="this.style.background='var(--surface3)'" loading="lazy"><button class="card-play-btn" onclick="event.stopPropagation();${playClick(song)}">${deps.uiIcon('play')}</button></div><div class="home-title">${deps.songTitleHTML(song)}</div><div class="home-meta">${deps.escH(song.artistName || '')}${i === 0 ? ' - Prime pick' : ''}</div></div>`;
+            const miniRowHTML = (song, useHistory = false, icon = 'plus') => `<div class="home-mini-row hx-row" data-file="${deps.escH(song.file)}" onclick="${useHistory ? historyClick(song) : playClick(song)}"><img src="${deps.escH(song.poster)}" alt="${deps.escH(song.title || 'Song')} artwork" onerror="this.style.background='var(--surface3)'" loading="lazy"><div class="home-text"><div class="home-title">${deps.songTitleHTML(song)}</div><div class="home-meta">${deps.escH(song.artistName || '')}</div></div><button class="home-icon-action" onclick="event.stopPropagation();addSongToQueueByFile('${deps.escA(song.file)}', false)" title="Add to queue">${deps.uiIcon(icon)}</button></div>`;
+            const trendCardHTML = (song, i) => `<div class="hx-trend-card" data-file="${deps.escH(song.file)}" onclick="${playClick(song)}"><div class="hx-trend-rank">${String(i + 1).padStart(2, '0')}</div><img src="${deps.escH(song.poster)}" alt="${deps.escH(song.title || 'Song')} artwork" onerror="this.style.background='var(--surface3)'" loading="lazy"><div class="home-text"><div class="home-title">${deps.songTitleHTML(song)}</div><div class="home-meta">${deps.escH(song.artistName)} - ${song.plays || song.playCount || 0} plays</div></div><button class="home-icon-action" onclick="event.stopPropagation();addSongToQueueByFile('${deps.escA(song.file)}', false)" title="Add to queue">${deps.uiIcon('list-plus')}</button></div>`;
+            const recCardHTML = (song, i) => `<div class="hx-rec-card" data-file="${deps.escH(song.file)}" onclick="${playClick(song)}"><div class="hx-rec-art"><img src="${deps.escH(song.poster)}" alt="${deps.escH(song.title || 'Song')} artwork" onerror="this.style.background='var(--surface3)'" loading="lazy"><button class="card-play-btn" onclick="event.stopPropagation();${playClick(song)}">${deps.uiIcon('play')}</button></div><div class="home-title">${deps.songTitleHTML(song)}</div><div class="home-meta">${deps.escH(song.artistName || '')}${i === 0 ? ' - Prime pick' : ''}</div></div>`;
             const moodTilesHTML = [
                 { icon: 'heart', title: 'Favorites', meta: `<span data-home-liked-count>${likedSongs.size}</span> saved`, action: 'showLikedSongs()' },
                 { icon: 'list-music', title: 'Playlists', meta: `${Object.keys(deps.getPlaylists() || {}).length} collections`, action: 'showPlaylists()' },
@@ -31709,7 +31709,7 @@ title: "Bore",
                     </div>
                     <div class="hx-station-panel">
                         <div class="home-section-headline"><div><div class="home-section-kicker">${deps.uiIcon('radio')}<span>Stations</span></div><div class="home-section-title">Instant Mixes</div></div><div class="home-section-meta">FalconX</div></div>
-                        <div class="hx-station-grid">${stationSongs.map((song, i) => `<button class="hx-station-card" onclick="${playClick(song)}"><img src="${deps.escH(song.poster)}" onerror="this.style.background='var(--surface3)'" loading="lazy"><span>${['After Dark', 'Gold Room', 'Focus Drive', 'Deep Cut'][i] || 'Prime Mix'}</span><em>${deps.escH(song.artistName || 'FalconX')}</em></button>`).join('') || '<div class="home-empty-note">No stations yet.</div>'}</div>
+                        <div class="hx-station-grid">${stationSongs.map((song, i) => `<button class="hx-station-card" onclick="${playClick(song)}"><img src="${deps.escH(song.poster)}" alt="${deps.escH(song.title || 'Song')} artwork" onerror="this.style.background='var(--surface3)'" loading="lazy"><span>${['After Dark', 'Gold Room', 'Focus Drive', 'Deep Cut'][i] || 'Prime Mix'}</span><em>${deps.escH(song.artistName || 'FalconX')}</em></button>`).join('') || '<div class="home-empty-note">No stations yet.</div>'}</div>
                     </div>
                 </section>
                 <section class="home-section hx-rec-section">
@@ -31797,7 +31797,7 @@ title: "Bore",
             const downloaded = deps.isDownloaded(song.file);
             const downloading = deps.isDownloadPending(song.file);
             const rowArtist = song.artistName || song.artist || artistName || '';
-            const artworkImg = `<img src="${deps.escH(song.poster)}" onerror="this.style.background='#282828'" loading="lazy">`;
+            const artworkImg = `<img src="${deps.escH(song.poster)}" alt="${deps.escH(song.title || 'Song')} artwork" onerror="this.style.background='#282828'" loading="lazy">`;
             const artwork = artworkImg;
             return `<div class="song-row${playing?' playing':''}${unavailable?' unavailable':''}" id="row_${i}" data-file="${deps.escH(song.file)}" aria-disabled="${unavailable}" onclick="playSong(${i},true)"><div class="song-num">${playing?'<div class="eq-bars"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>':i+1}</div><div class="song-row-info">${artwork}<div class="song-row-text"><h4>${deps.songTitleHTML(song)}${unavailable?'<span class="song-unavailable-badge">Coming soon</span>':''}</h4><p>${deps.escH(rowArtist)}</p></div></div><div class="song-actions"><button class="like-btn${liked?' liked':''}" data-like-file="${deps.escH(song.file)}" onclick="event.stopPropagation();toggleLike('${deps.escA(song.file)}',${i})" title="${liked?'Unlike':'Like'}" aria-label="${liked?'Unlike':'Like'} ${deps.escH(song.title || 'song')}">${liked?deps.uiIcon('heart'):deps.uiIcon('heart-off')}</button><button class="dl-btn${downloaded?' downloaded':''}${downloading?' downloading':''}" data-download-file="${deps.escH(song.file)}" onclick="event.stopPropagation();handleDlBtn(this,'${deps.escA(song.file)}')" title="${unavailable?'Coming soon':downloaded?'Remove offline download':downloading?'Download in progress':'Download song'}" aria-label="${unavailable?'Coming soon':downloaded?'Remove offline download':downloading?'Download in progress':'Download'} ${deps.escH(song.title || 'song')}"${unavailable?' disabled':''}>${deps.uiIcon(downloaded?'check':downloading?'loader-circle':'download')}</button><button class="song-more-btn" onclick="event.stopPropagation();showSongRowActionsMenu(event,'${deps.escA(song.file)}',${i})" title="More options">${deps.uiIcon('more-horizontal')}</button></div></div>`;
         }
@@ -31880,7 +31880,7 @@ title: "Bore",
         }
 
         function searchArtistCardHTML(result, query) {
-            return `<div class="artist-card" onclick="openArtist('${deps.escA(result.key)}')"><div class="artist-card-img-wrap"><img src="${deps.escH(result.image)}" onerror="this.style.background='#282828'" loading="lazy"><button class="card-play-btn" onclick="event.stopPropagation();playArtist('${deps.escA(result.key)}')">${deps.uiIcon('play')}</button></div><div class="artist-card-name">${deps.highlightedText(result.name, query)}</div><div class="artist-card-count">${result.songCount} songs</div></div>`;
+            return `<div class="artist-card" onclick="openArtist('${deps.escA(result.key)}')"><div class="artist-card-img-wrap"><img src="${deps.escH(result.image)}" alt="${deps.escH(result.name)}" onerror="this.style.background='#282828'" loading="lazy"><button class="card-play-btn" onclick="event.stopPropagation();playArtist('${deps.escA(result.key)}')">${deps.uiIcon('play')}</button></div><div class="artist-card-name">${deps.highlightedText(result.name, query)}</div><div class="artist-card-count">${result.songCount} songs</div></div>`;
         }
 
         function setSidebarActive(key) {
@@ -33185,7 +33185,7 @@ title: "Bore",
             if (!el) {
                 el = document.createElement('div');
                 el.id = 'dpi_' + item.id;
-                el.innerHTML = `<img src="${escH(item.song.poster)}" onerror="this.style.background='var(--surface3)'"><div class="dp-item-info"><div class="dp-item-title">${escH(item.song.title)}</div><div class="dp-item-status"><div class="dp-dot"></div><span class="dp-status-text">${item.status}</span></div><div class="dp-item-meta"></div><div class="dp-progress"><div class="dp-progress-bar" style="width:0%"></div></div></div><button class="dp-item-del" title="Remove from queue" aria-label="Remove from queue">${uiIcon('x')}</button>`;
+                el.innerHTML = `<img src="${escH(item.song.poster)}" alt="${escH(item.song.title || 'Song')} artwork" onerror="this.style.background='var(--surface3)'"><div class="dp-item-info"><div class="dp-item-title">${escH(item.song.title)}</div><div class="dp-item-status"><div class="dp-dot"></div><span class="dp-status-text">${item.status}</span></div><div class="dp-item-meta"></div><div class="dp-progress"><div class="dp-progress-bar" style="width:0%"></div></div></div><button class="dp-item-del" title="Remove from queue" aria-label="Remove from queue">${uiIcon('x')}</button>`;
                 container.appendChild(el);
                 renderLucideIcons(el);
             }
@@ -34107,7 +34107,7 @@ title: "Bore",
 
         function downloadSongRowHTML(song, i) {
             const liked = likedSongs.has(song.file);
-            return `<div class="song-row" data-file="${escH(song.file)}" onclick="playDlSong(${i})"><div class="song-num">${i + 1}</div><div class="song-row-info"><img src="${escH(song.poster)}" onerror="this.style.background='#282828'" loading="lazy"><div class="song-row-text"><h4>${songTitleHTML(song)}</h4><p>${escH(song.artistName)}</p></div></div><div class="song-actions"><button class="like-btn${liked ? ' liked' : ''}" data-like-file="${escH(song.file)}" onclick="event.stopPropagation();toggleLike('${escA(song.file)}')" title="${liked ? 'Unlike' : 'Like'}">${liked ? uiIcon('heart') : uiIcon('heart-off')}</button><button class="dl-btn downloaded" data-download-file="${escH(song.file)}" onclick="event.stopPropagation();handleDlBtn(this,'${escA(song.file)}')" title="Remove offline download" aria-label="Remove offline download for ${escH(song.title || 'song')}">${uiIcon('check')}</button><button class="song-more-btn" onclick="event.stopPropagation();showSongRowActionsMenu(event,'${escA(song.file)}')" title="More options">${uiIcon('more-horizontal')}</button></div></div>`;
+            return `<div class="song-row" data-file="${escH(song.file)}" onclick="playDlSong(${i})"><div class="song-num">${i + 1}</div><div class="song-row-info"><img src="${escH(song.poster)}" alt="${escH(song.title || 'Song')} artwork" onerror="this.style.background='#282828'" loading="lazy"><div class="song-row-text"><h4>${songTitleHTML(song)}</h4><p>${escH(song.artistName)}</p></div></div><div class="song-actions"><button class="like-btn${liked ? ' liked' : ''}" data-like-file="${escH(song.file)}" onclick="event.stopPropagation();toggleLike('${escA(song.file)}')" title="${liked ? 'Unlike' : 'Like'}">${liked ? uiIcon('heart') : uiIcon('heart-off')}</button><button class="dl-btn downloaded" data-download-file="${escH(song.file)}" onclick="event.stopPropagation();handleDlBtn(this,'${escA(song.file)}')" title="Remove offline download" aria-label="Remove offline download for ${escH(song.title || 'song')}">${uiIcon('check')}</button><button class="song-more-btn" onclick="event.stopPropagation();showSongRowActionsMenu(event,'${escA(song.file)}')" title="More options">${uiIcon('more-horizontal')}</button></div></div>`;
         }
 
         function renderDownloadsList(autoScrollActive = false) {
@@ -35061,7 +35061,7 @@ title: "Bore",
             const downloaded = isDownloaded(song.file);
             const downloading = isDownloadPending(song.file);
             const canDrag = currentPlaylistSortType === 'custom';
-            const artworkImg = `<img src="${escH(song.poster)}" onerror="this.style.background='#282828'">`;
+            const artworkImg = `<img src="${escH(song.poster)}" alt="${escH(song.title || 'Song')} artwork" onerror="this.style.background='#282828'">`;
             const artwork = artworkImg;
             return `<div class="playlist-song-row${playing?' playing':''}" data-file="${escH(song.file)}" draggable="${canDrag ? 'true' : 'false'}" onclick="playFromPlaylist('${escA(plId)}',${i})"><div class="ps-num">${playlistIndexContent(i, playing)}</div><div class="ps-info">${artwork}<div class="ps-text"><h4>${songTitleHTML(song)}</h4><p>${escH(song.artistName||song.artist||'')}</p></div></div><div class="ps-actions"><button class="ps-icon-btn${liked?' liked':''}" data-like-file="${escH(song.file)}" title="${liked?'Unlike':'Like'}" onclick="event.stopPropagation();togglePlaylistLike('${escA(plId)}','${escA(song.file)}')">${liked?uiIcon('heart'):uiIcon('heart-off')}</button><button class="ps-icon-btn${downloaded?' downloaded':''}${downloading?' downloading':''}" data-download-file="${escH(song.file)}" title="${downloaded?'Remove offline download':downloading?'Download in progress':'Download song'}" onclick="event.stopPropagation();handleDlBtn(this,'${escA(song.file)}')">${uiIcon(downloaded?'check':downloading?'loader-circle':'download')}</button><button class="ps-icon-btn" title="More options" onclick="event.stopPropagation();showSongRowActionsMenu(event,'${escA(song.file)}')">${uiIcon('more-horizontal')}</button></div></div>`;
         }
@@ -37186,13 +37186,13 @@ title: "Bore",
             if (!body) return;
             let html = '';
             if (currentSong) {
-                html += `<div class="qp-section">Now Playing</div><div class="qp-item active"><img src="${escH(currentSong.poster)}" onerror="this.style.background='#282828'"><div class="qp-item-info"><div class="qp-item-title">${songTitleHTML(currentSong)}</div><div class="qp-item-artist">${escH(playerArtist.textContent)}</div></div></div>`;
+                html += `<div class="qp-section">Now Playing</div><div class="qp-item active"><img src="${escH(currentSong.poster)}" alt="${escH(currentSong.title || 'Song')} artwork" onerror="this.style.background='#282828'"><div class="qp-item-info"><div class="qp-item-title">${songTitleHTML(currentSong)}</div><div class="qp-item-artist">${escH(playerArtist.textContent)}</div></div></div>`;
             }
             if (queue.length > 0) {
                 html += sortControlHTML('queue', currentQueueSortType, SORT_SECTION_OPTIONS.queue, 'Sort Queue');
                 html += `<div class="qp-section" style="margin-top:7px">Up Next (${queue.length})</div>`;
                 queue.forEach((song, i) => {
-                    html += `<div class="qp-item" draggable="true" data-queue-index="${i}" data-file="${escH(song.file || '')}" onclick="playFromQueue(${i})"><span class="qp-item-drag" title="Drag to reorder" onclick="event.stopPropagation()">${uiIcon('grip-vertical')}</span><img src="${escH(song.poster)}" onerror="this.style.background='#282828'" loading="lazy"><div class="qp-item-info"><div class="qp-item-title">${songTitleHTML(song)}</div><div class="qp-item-artist">${escH(song.artistName || '')}</div></div><button class="qp-item-top" onclick="event.stopPropagation();moveQueueItemToTop(${i})" title="Move to top" aria-label="Move to top">${uiIcon('arrow-up-to-line')}</button><button class="qp-item-rm" onclick="event.stopPropagation();removeFromQueue(${i})" title="Remove" aria-label="Remove from queue">${uiIcon('x')}</button></div>`;
+                    html += `<div class="qp-item" draggable="true" data-queue-index="${i}" data-file="${escH(song.file || '')}" onclick="playFromQueue(${i})"><span class="qp-item-drag" title="Drag to reorder" onclick="event.stopPropagation()">${uiIcon('grip-vertical')}</span><img src="${escH(song.poster)}" alt="${escH(song.title || 'Song')} artwork" onerror="this.style.background='#282828'" loading="lazy"><div class="qp-item-info"><div class="qp-item-title">${songTitleHTML(song)}</div><div class="qp-item-artist">${escH(song.artistName || '')}</div></div><button class="qp-item-top" onclick="event.stopPropagation();moveQueueItemToTop(${i})" title="Move to top" aria-label="Move to top">${uiIcon('arrow-up-to-line')}</button><button class="qp-item-rm" onclick="event.stopPropagation();removeFromQueue(${i})" title="Remove" aria-label="Remove from queue">${uiIcon('x')}</button></div>`;
                 });
             }
             if (currentSong && currentArtistKey && currentSongs.length > 1) {
@@ -37200,7 +37200,7 @@ title: "Bore",
                 if (nextList.length > 0) {
                     html += `<div class="qp-section" style="margin-top:7px">Recommended Next</div>`;
                     nextList.forEach((song, i) => {
-                        html += `<div class="qp-item" onclick="playSong(${currentIndex + 1 + i},true)"><img src="${escH(song.poster)}" onerror="this.style.background='#282828'"><div class="qp-item-info"><div class="qp-item-title">${songTitleHTML(song)}</div><div class="qp-item-artist">${escH(currentArtistKey ? getArtistDisplayNameByKey(currentArtistKey) : '')}</div></div></div>`;
+                        html += `<div class="qp-item" onclick="playSong(${currentIndex + 1 + i},true)"><img src="${escH(song.poster)}" alt="${escH(song.title || 'Song')} artwork" onerror="this.style.background='#282828'"><div class="qp-item-info"><div class="qp-item-title">${songTitleHTML(song)}</div><div class="qp-item-artist">${escH(currentArtistKey ? getArtistDisplayNameByKey(currentArtistKey) : '')}</div></div></div>`;
                     });
                 }
             }
@@ -37952,7 +37952,7 @@ title: "Bore",
             const liked = likedSongs.has(song.file);
             const downloaded = isDownloaded(song.file);
             const downloading = isDownloadPending(song.file);
-            const artworkImg = `<img src="${escH(song.poster)}" onerror="this.style.background='#282828'" loading="lazy">`;
+            const artworkImg = `<img src="${escH(song.poster)}" alt="${escH(song.title || 'Song')} artwork" onerror="this.style.background='#282828'" loading="lazy">`;
             const artwork = artworkImg;
             if (!compact) {
                 return `<div class="song-row${playing ? ' playing' : ''}" data-liked-row="1" data-file="${escH(song.file)}" onclick="playLikedSong(${i})"><div class="song-num">${playing ? '<div class="eq-bars"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>' : i + 1}</div><div class="song-row-info">${artwork}<div class="song-row-text"><h4>${songTitleHTML(song)}</h4><p>${escH(song.artistName || song.artist || '')}</p></div></div><div class="song-actions"><button class="like-btn${liked ? ' liked' : ''}" data-like-file="${escH(song.file)}" onclick="event.stopPropagation();toggleLikeFav('${escA(song.file)}')" title="${liked ? 'Unlike' : 'Like'}">${liked ? uiIcon('heart') : uiIcon('heart-off')}</button><button class="dl-btn${downloaded?' downloaded':''}${downloading?' downloading':''}" data-download-file="${escH(song.file)}" onclick="event.stopPropagation();handleDlBtn(this,'${escA(song.file)}')" title="${downloaded?'Remove offline download':downloading?'Download in progress':'Download song'}">${uiIcon(downloaded?'check':downloading?'loader-circle':'download')}</button><button class="song-more-btn" onclick="event.stopPropagation();showSongRowActionsMenu(event,'${escA(song.file)}')" title="More options">${uiIcon('more-horizontal')}</button></div></div>`;
@@ -38213,23 +38213,23 @@ title: "Bore",
             const liked = likedSongs.has(song.file);
             const downloaded = isDownloaded(song.file);
             const downloading = isDownloadPending(song.file);
-            return `<div class="song-row" data-file="${escH(song.file)}" onclick="playSongByFile('${escA(song.file)}')"><div class="song-num">${i + 1}</div><div class="song-row-info"><img src="${escH(song.poster)}" onerror="this.style.background='#282828'" loading="lazy"><div class="song-row-text"><h4>${songTitlePartsHTML(highlightedText(song.title, query), song)}</h4><p>${highlightedText(result.artistName, query)}${result.album ? ` • ${highlightedText(result.album, query)}` : ''}${result.genre ? ` • ${highlightedText(result.genre, query)}` : ''}</p></div></div><div class="song-actions"><button class="like-btn${liked ? ' liked' : ''}" data-like-file="${escH(song.file)}" onclick="event.stopPropagation();toggleLike('${escA(song.file)}')" title="${liked ? 'Unlike' : 'Like'}">${liked ? uiIcon('heart') : uiIcon('heart-off')}</button><button class="dl-btn${downloaded?' downloaded':''}${downloading?' downloading':''}" data-download-file="${escH(song.file)}" onclick="event.stopPropagation();handleDlBtn(this,'${escA(song.file)}')" title="${downloaded?'Remove offline download':downloading?'Download in progress':'Download song'}">${uiIcon(downloaded?'check':downloading?'loader-circle':'download')}</button><button class="song-more-btn" onclick="event.stopPropagation();showSongRowActionsMenu(event,'${escA(song.file)}')" title="More options">${uiIcon('more-horizontal')}</button></div></div>`;
+            return `<div class="song-row" data-file="${escH(song.file)}" onclick="playSongByFile('${escA(song.file)}')"><div class="song-num">${i + 1}</div><div class="song-row-info"><img src="${escH(song.poster)}" alt="${escH(song.title || 'Song')} artwork" onerror="this.style.background='#282828'" loading="lazy"><div class="song-row-text"><h4>${songTitlePartsHTML(highlightedText(song.title, query), song)}</h4><p>${highlightedText(result.artistName, query)}${result.album ? ` • ${highlightedText(result.album, query)}` : ''}${result.genre ? ` • ${highlightedText(result.genre, query)}` : ''}</p></div></div><div class="song-actions"><button class="like-btn${liked ? ' liked' : ''}" data-like-file="${escH(song.file)}" onclick="event.stopPropagation();toggleLike('${escA(song.file)}')" title="${liked ? 'Unlike' : 'Like'}">${liked ? uiIcon('heart') : uiIcon('heart-off')}</button><button class="dl-btn${downloaded?' downloaded':''}${downloading?' downloading':''}" data-download-file="${escH(song.file)}" onclick="event.stopPropagation();handleDlBtn(this,'${escA(song.file)}')" title="${downloaded?'Remove offline download':downloading?'Download in progress':'Download song'}">${uiIcon(downloaded?'check':downloading?'loader-circle':'download')}</button><button class="song-more-btn" onclick="event.stopPropagation();showSongRowActionsMenu(event,'${escA(song.file)}')" title="More options">${uiIcon('more-horizontal')}</button></div></div>`;
         }
 
         function searchAlbumCardHTML(result, query) {
             const firstSong = result.songs[0];
-            return `<div class="artist-card" onclick="playSongByFile('${escA(firstSong.file)}')"><div class="artist-card-img-wrap"><img src="${escH(result.image)}" onerror="this.style.background='#282828'" loading="lazy"><button class="card-play-btn" onclick="event.stopPropagation();playSongByFile('${escA(firstSong.file)}')">${uiIcon('play')}</button></div><div class="artist-card-name"><span class="title-with-badge"><span class="title-text">${highlightedText(result.name, query)}</span>${collectionNewBadgeHTML(result.songs)}</span></div><div class="artist-card-count">${highlightedText(result.artistName, query)} • ${result.songs.length} tracks</div></div>`;
+            return `<div class="artist-card" onclick="playSongByFile('${escA(firstSong.file)}')"><div class="artist-card-img-wrap"><img src="${escH(result.image)}" alt="${escH(result.name)}" onerror="this.style.background='#282828'" loading="lazy"><button class="card-play-btn" onclick="event.stopPropagation();playSongByFile('${escA(firstSong.file)}')">${uiIcon('play')}</button></div><div class="artist-card-name"><span class="title-with-badge"><span class="title-text">${highlightedText(result.name, query)}</span>${collectionNewBadgeHTML(result.songs)}</span></div><div class="artist-card-count">${highlightedText(result.artistName, query)} • ${result.songs.length} tracks</div></div>`;
         }
 
         function searchPlaylistCardHTML(result, query) {
             const covers = result.songs.slice(0, 4).map((song) => song.poster);
             while (covers.length < 4) covers.push(null);
-            return `<div class="playlist-card" onclick="openPlaylist('${escA(result.id)}')"><div class="playlist-card-cover">${covers.map((cover) => cover ? `<img src="${escH(cover)}" onerror="this.parentElement.style.background='var(--surface3)'">` : `<div class="cover-ph">${uiIcon('music-2')}</div>`).join('')}</div><div class="playlist-card-name"><span class="title-with-badge"><span class="title-text">${highlightedText(result.name, query)}</span>${collectionNewBadgeHTML(result.songs)}</span></div><div class="playlist-card-count">${result.songs.length} song${result.songs.length !== 1 ? 's' : ''}</div>${result.songs.length ? `<button class="playlist-card-play" onclick="event.stopPropagation();playPlaylistById('${escA(result.id)}')">${uiIcon('play')}</button>` : ''}</div>`;
+            return `<div class="playlist-card" onclick="openPlaylist('${escA(result.id)}')"><div class="playlist-card-cover">${covers.map((cover) => cover ? `<img src="${escH(cover)}" alt="" onerror="this.parentElement.style.background='var(--surface3)'">` : `<div class="cover-ph">${uiIcon('music-2')}</div>`).join('')}</div><div class="playlist-card-name"><span class="title-with-badge"><span class="title-text">${highlightedText(result.name, query)}</span>${collectionNewBadgeHTML(result.songs)}</span></div><div class="playlist-card-count">${result.songs.length} song${result.songs.length !== 1 ? 's' : ''}</div>${result.songs.length ? `<button class="playlist-card-play" onclick="event.stopPropagation();playPlaylistById('${escA(result.id)}')">${uiIcon('play')}</button>` : ''}</div>`;
         }
 
         function searchGenreCardHTML(result, query) {
             const firstSong = result.songs[0];
-            return `<div class="artist-card" onclick="playSongByFile('${escA(firstSong.file)}')"><div class="artist-card-img-wrap"><img src="${escH(firstSong.poster)}" onerror="this.style.background='#282828'" loading="lazy"><button class="card-play-btn" onclick="event.stopPropagation();playSongByFile('${escA(firstSong.file)}')">${uiIcon('play')}</button></div><div class="artist-card-name"><span class="title-with-badge"><span class="title-text">${highlightedText(result.name, query)}</span>${collectionNewBadgeHTML(result.songs)}</span></div><div class="artist-card-count">${result.songs.length} tracks</div></div>`;
+            return `<div class="artist-card" onclick="playSongByFile('${escA(firstSong.file)}')"><div class="artist-card-img-wrap"><img src="${escH(firstSong.poster)}" alt="${escH(firstSong.title || 'Song')} artwork" onerror="this.style.background='#282828'" loading="lazy"><button class="card-play-btn" onclick="event.stopPropagation();playSongByFile('${escA(firstSong.file)}')">${uiIcon('play')}</button></div><div class="artist-card-name"><span class="title-with-badge"><span class="title-text">${highlightedText(result.name, query)}</span>${collectionNewBadgeHTML(result.songs)}</span></div><div class="artist-card-count">${result.songs.length} tracks</div></div>`;
         }
 
         function searchSectionHTML(title, count, content, gridClass = '') {
@@ -40818,8 +40818,8 @@ title: "Bore",
                     <div class="stat-card"><div class="stat-label">Favorites</div><div class="stat-value">${favCount}</div><div class="stat-note">Songs you loved</div></div>
                 </div>
                 <div class="chart-grid">
-                    <div class="chart-card"><div class="chart-title">${uiIcon('bar-chart-3')} Most Played Songs</div><div class="recent-list">${mostPlayed.length ? mostPlayed.map(s => `<div class="recent-item" onclick="playSongByFile('${escA(s.file)}')"><img src="${escH(s.poster)}" onerror="this.style.background='var(--surface3)'"><div class="recent-text"><div style="font-size:.82rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escH(s.title)}</div><div style="font-size:.68rem;color:var(--text2)">${escH(s.artistName)}</div></div><div style="font-size:.75rem;font-weight:800;color:var(--accent)">${s.playCount} plays</div></div>`).join('') : '<div class="empty-state" style="padding:20px 0"><p>No plays tracked yet.</p></div>'}</div></div>
-                    <div class="chart-card"><div class="chart-title">${uiIcon('history')} Recently Played</div><div class="recent-list">${continueListening.length ? continueListening.slice(0, 5).map(s => `<div class="recent-item" onclick="playFromHistory('${escA(s.file)}','${escA(s.artistKey || '')}')"><img src="${escH(s.poster)}" onerror="this.style.background='var(--surface3)'"><div class="recent-text"><div style="font-size:.82rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escH(s.title)}</div><div style="font-size:.68rem;color:var(--text2)">${escH(s.artistName)}</div></div><div style="opacity:.4">${uiIcon('play')}</div></div>`).join('') : '<div class="empty-state" style="padding:20px 0"><p>No recent history.</p></div>'}</div></div>
+                    <div class="chart-card"><div class="chart-title">${uiIcon('bar-chart-3')} Most Played Songs</div><div class="recent-list">${mostPlayed.length ? mostPlayed.map(s => `<div class="recent-item" onclick="playSongByFile('${escA(s.file)}')"><img src="${escH(s.poster)}" alt="${escH(s.title || 'Song')} artwork" onerror="this.style.background='var(--surface3)'"><div class="recent-text"><div style="font-size:.82rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escH(s.title)}</div><div style="font-size:.68rem;color:var(--text2)">${escH(s.artistName)}</div></div><div style="font-size:.75rem;font-weight:800;color:var(--accent)">${s.playCount} plays</div></div>`).join('') : '<div class="empty-state" style="padding:20px 0"><p>No plays tracked yet.</p></div>'}</div></div>
+                    <div class="chart-card"><div class="chart-title">${uiIcon('history')} Recently Played</div><div class="recent-list">${continueListening.length ? continueListening.slice(0, 5).map(s => `<div class="recent-item" onclick="playFromHistory('${escA(s.file)}','${escA(s.artistKey || '')}')"><img src="${escH(s.poster)}" alt="${escH(s.title || 'Song')} artwork" onerror="this.style.background='var(--surface3)'"><div class="recent-text"><div style="font-size:.82rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escH(s.title)}</div><div style="font-size:.68rem;color:var(--text2)">${escH(s.artistName)}</div></div><div style="opacity:.4">${uiIcon('play')}</div></div>`).join('') : '<div class="empty-state" style="padding:20px 0"><p>No recent history.</p></div>'}</div></div>
                 </div>
                 ${creatorCreditHTML('page-creator-credit')}
             </div>`;
