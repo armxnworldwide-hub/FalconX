@@ -36628,6 +36628,7 @@ title: "Bore",
                 return false;
             }
             const requestId = ++playbackRequestId;
+            setPlaybackBuffering(true);
             let resolved;
             let prepared = null;
             try {
@@ -36644,6 +36645,7 @@ title: "Bore",
                 }
             } catch (err) {
                 if (requestId !== playbackRequestId) return false;
+                setPlaybackBuffering(false);
                 crossfadeAutoArmed = false;
                 crossfadeTransitionActive = false;
                 updatePlayerDlBtn();
@@ -36751,6 +36753,7 @@ title: "Bore",
                 crossfadeInTimer = crossfadeEngineReady ? rampCrossfadeGain(crossfadeMainGain, 0, 1, fadeMs, finishFadeIn) : animateAudioVolume(audio, 0, targetVol, fadeMs, finishFadeIn);
             }).catch((error) => {
                 if (requestId !== playbackRequestId) return;
+                setPlaybackBuffering(false);
                 audio.volume = targetVol;
                 setCrossfadeGain(crossfadeMainGain, 1);
                 playbackIntended = false;
