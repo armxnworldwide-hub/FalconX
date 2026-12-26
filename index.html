@@ -5114,7 +5114,8 @@
             border-radius: 500px;
             z-index: 10020;
             opacity: 0;
-            transition: opacity .22s;
+            transition: opacity .22s ease, transform .24s cubic-bezier(.2, .8, .2, 1);
+            translate: 0 8px;
             pointer-events: none;
             box-shadow: 0 4px 20px rgba(0, 0, 0, .4);
             white-space: nowrap;
@@ -28801,6 +28802,93 @@
                 touch-action: manipulation;
             }
         }
+
+        /* Shared motion polish for common interactions and short-lived surfaces. */
+        :root {
+            --motion-fast: 140ms;
+            --motion-standard: 220ms;
+            --motion-enter: cubic-bezier(.2, .8, .2, 1);
+        }
+
+        button:not(:disabled),
+        [role="button"] {
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        button:not(:disabled):active,
+        [role="button"]:active {
+            filter: brightness(.9);
+            transition-duration: 80ms !important;
+        }
+
+        .artist-card,
+        .playlist-collection-card,
+        .hx-trend-card,
+        .hx-rec-card,
+        .hx-feature-card,
+        .hx-station-card {
+            transition-timing-function: var(--motion-enter);
+        }
+
+        .artist-card:active,
+        .playlist-collection-card:active,
+        .hx-trend-card:active,
+        .hx-rec-card:active,
+        .hx-feature-card:active,
+        .hx-station-card:active {
+            transform: scale(.985);
+        }
+
+        .player-poster,
+        .mfp-cover,
+        .mfp-artwork {
+            transition: transform 280ms var(--motion-enter), filter 280ms ease, opacity 220ms ease;
+        }
+
+        .modal-overlay {
+            animation: fxOverlayArrive 180ms ease-out both;
+        }
+
+        .modal-overlay .modal {
+            transform-origin: center;
+            animation: fxPanelArrive 240ms var(--motion-enter) both;
+        }
+
+        .desktop-profile-dropdown,
+        .desktop-profile-menu,
+        .queue-panel.open,
+        .lyrics-panel.open,
+        .sort-sheet-card {
+            backface-visibility: hidden;
+        }
+
+        .song-menu,
+        .dropdown-menu,
+        .desktop-profile-dropdown {
+            transform-origin: top right;
+        }
+
+        @keyframes fxOverlayArrive {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fxPanelArrive {
+            from { opacity: 0; transform: translateY(10px) scale(.975); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
     </style>
 </head>
 
@@ -40891,7 +40979,7 @@ title: "Bore",
         function setNavActive(id) { document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active')); const e=document.getElementById(id); if(e)e.classList.add('active'); if (id === 'navFav') syncMobileNavActive('fav'); else if (id === 'navPlaylists' || id === 'navDownloads') syncMobileNavActive('library'); else if (id === 'navStats') syncMobileNavActive('stats'); else if (id === 'navAudio') syncMobileNavActive('audio'); else syncMobileNavActive('home'); }
         function escH(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
         function escA(s) { return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
-        let toastTimer; function showToast(msg, duration = 2200) { const t=document.getElementById('toast'); t.textContent=msg; t.style.opacity='1'; clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.style.opacity='0',duration); }
+        let toastTimer; function showToast(msg, duration = 2200) { const t=document.getElementById('toast'); t.textContent=msg; t.style.opacity='1'; t.style.translate='0 0'; clearTimeout(toastTimer); toastTimer=setTimeout(()=>{t.style.opacity='0';t.style.translate='0 8px';},duration); }
         window.showToast = showToast;
 
         function setupMobileNav() {
@@ -40958,12 +41046,42 @@ title: "Bore",
         placeSyncBadge();
         window.addEventListener('resize', placeSyncBadge, { passive: true });
 
+        function setupMainViewTransitions() {
+            const mainArea = document.getElementById('mainArea');
+            if (!mainArea || !('MutationObserver' in window)) return;
+            let hasShownView = mainArea.childElementCount > 0;
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+            const observer = new MutationObserver((changes) => {
+                if (!changes.some((change) => change.type === 'childList')) return;
+                if (!mainArea.childElementCount) return;
+                if (!hasShownView) {
+                    hasShownView = true;
+                    return;
+                }
+                if (reducedMotion.matches || typeof mainArea.animate !== 'function') return;
+                const entering = changes.flatMap((change) => Array.from(change.addedNodes))
+                    .filter((node) => node.nodeType === Node.ELEMENT_NODE && node.parentElement === mainArea);
+                entering.forEach((node) => {
+                    node.getAnimations().forEach((animation) => animation.cancel());
+                    node.animate([
+                        { opacity: .72, transform: 'translate3d(0, 12px, 0)' },
+                        { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+                    ], {
+                        duration: 280,
+                        easing: 'cubic-bezier(.2, .8, .2, 1)'
+                    });
+                });
+            });
+            observer.observe(mainArea, { childList: true });
+        }
+
         // -- INIT --
         initLucideSystem();
         buildSidebar();
         loadPlaybackMemory();
         syncPlayerProgressVisibility();
         updatePlaybackSpeedUI();
+        setupMainViewTransitions();
         loadArtists();
         openSharedPlaylistFromUrl();
         initSearchClear();
