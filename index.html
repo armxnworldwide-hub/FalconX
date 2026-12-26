@@ -41050,6 +41050,7 @@ title: "Bore",
             const mainArea = document.getElementById('mainArea');
             if (!mainArea || !('MutationObserver' in window)) return;
             let hasShownView = mainArea.childElementCount > 0;
+            let sweepToken = 0;
             const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
             const observer = new MutationObserver((changes) => {
                 if (!changes.some((change) => change.type === 'childList')) return;
@@ -41060,17 +41061,43 @@ title: "Bore",
                 }
                 if (reducedMotion.matches || typeof mainArea.animate !== 'function') return;
                 const entering = changes.flatMap((change) => Array.from(change.addedNodes))
-                    .filter((node) => node.nodeType === Node.ELEMENT_NODE && node.parentElement === mainArea);
+                    .filter((node) => node.nodeType === Node.ELEMENT_NODE && node.parentElement === mainArea && !node.dataset.viewMotion);
+                if (!entering.length) return;
                 entering.forEach((node) => {
                     node.getAnimations().forEach((animation) => animation.cancel());
                     node.animate([
-                        { opacity: .72, transform: 'translate3d(0, 12px, 0)' },
+                        { opacity: .35, transform: 'translate3d(34px, 0, 0)' },
                         { opacity: 1, transform: 'translate3d(0, 0, 0)' }
                     ], {
-                        duration: 280,
-                        easing: 'cubic-bezier(.2, .8, .2, 1)'
+                        duration: 360,
+                        easing: 'cubic-bezier(.22, 1, .36, 1)'
                     });
                 });
+                const token = ++sweepToken;
+                mainArea.querySelector('[data-view-motion]')?.remove();
+                const sweep = document.createElement('div');
+                sweep.dataset.viewMotion = 'sweep';
+                Object.assign(sweep.style, {
+                    position: 'absolute',
+                    zIndex: '100',
+                    top: '0',
+                    left: '0',
+                    width: '100%',
+                    height: '3px',
+                    pointerEvents: 'none',
+                    transformOrigin: 'left center',
+                    background: 'linear-gradient(90deg, transparent, var(--accent), var(--accent2), transparent)',
+                    boxShadow: '0 0 18px var(--accent-glow)'
+                });
+                mainArea.appendChild(sweep);
+                const sweepAnimation = sweep.animate([
+                    { opacity: 0, transform: 'scaleX(0)' },
+                    { opacity: 1, transform: 'scaleX(.72)', offset: .34 },
+                    { opacity: 0, transform: 'scaleX(1)' }
+                ], { duration: 430, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+                sweepAnimation.onfinish = () => {
+                    if (token === sweepToken) sweep.remove();
+                };
             });
             observer.observe(mainArea, { childList: true });
         }
