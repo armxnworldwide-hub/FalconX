@@ -121,7 +121,7 @@ const firebaseConfig = {
         if (Number.isFinite(value.playbackRate) && value.playbackRate >= 0.5 && value.playbackRate <= 2) {
             result.playbackRate = value.playbackRate;
         }
-        for (const key of ['shuffle', 'repeat', 'resumePlayback', 'pauseForOtherMedia']) {
+        for (const key of ['shuffle', 'repeat', 'resumePlayback']) {
             if (typeof value[key] === 'boolean') result[key] = value[key];
         }
         return result;
