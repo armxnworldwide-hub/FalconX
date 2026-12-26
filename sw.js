@@ -127,6 +127,18 @@ self.addEventListener('fetch', (event) => {
   if (!MEDIA_RE.test(url.pathname)) return;
 
   event.respondWith((async () => {
+    // Let the origin serve media ranges while online. Rebuilding a 206 response
+    // from a cached full track reads the entire file for every seek or range.
+    if (request.headers.has('range')) {
+      try {
+        return await fetch(request);
+      } catch (error) {
+        const cached = await matchCached(request);
+        if (cached) return rangeResponse(request, cached);
+        throw error;
+      }
+    }
+
     const cached = await matchCached(request);
     if (cached) return rangeResponse(request, cached);
 

@@ -32431,6 +32431,9 @@ title: "Bore",
         async function getAudioResolution(filePath) {
             const normalized = normalizeCachePath(filePath);
             const fileId = normalizeOfflineFileId(normalized);
+            // Online playback can start progressively from the media server.
+            // Turning a cached full track into a Blob first delays the first audio.
+            if (canUseNetwork()) return { src: normalized, source: 'network', cached: false };
             try {
                 const cached = await matchOfflineCache(fileId);
                 if (cached?.response) {
@@ -32440,7 +32443,6 @@ title: "Bore",
             } catch (e) {
                 console.warn('Offline cache lookup failed:', e);
             }
-            if (canUseNetwork()) return { src: normalized, source: 'network', cached: false };
             throw new Error(networkState.offlineOnly ? 'Offline-only mode is enabled' : 'No internet connection');
         }
 
@@ -32544,7 +32546,7 @@ title: "Bore",
                     if (!ok && !canUseNetwork()) break;
                 }
                 await trimSmartPreloadCache(upcoming);
-            }, reason === 'queue-change' ? 700 : 1800);
+            }, reason === 'queue-change' ? 200 : 350);
         }
 
         function findNextDownloadedIndex(startIndex = 0) {
