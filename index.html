@@ -28977,6 +28977,20 @@
                 border-radius: 9px;
                 font-size: .58rem;
             }
+
+            .artist-detail-page .song-row.playing {
+                grid-template-columns: minmax(0, 1fr) auto !important;
+                min-height: 60px;
+            }
+
+            .artist-detail-page .song-row.playing .song-num {
+                display: none !important;
+            }
+
+            .artist-detail-page .song-row-info,
+            .artist-detail-page .song-row-text {
+                min-width: 0;
+            }
         }
     </style>
 </head>
