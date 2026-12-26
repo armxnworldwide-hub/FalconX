@@ -28919,17 +28919,49 @@
             .fx-home-v2 .home-artists .home-section-headline {
                 grid-template-columns: minmax(0, 1fr) !important;
                 align-items: start;
-                gap: 12px;
-                margin-bottom: 14px;
+                gap: 10px;
+                margin-bottom: 16px;
+            }
+
+            .fx-home-v2 .home-artists .artist-heading-copy {
+                min-width: 0;
+            }
+
+            .fx-home-v2 .home-artists .artist-heading-title-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+            }
+
+            .fx-home-v2 .home-artists .home-section-title {
+                font-size: 1rem;
+                letter-spacing: -.02em;
+            }
+
+            .fx-home-v2 .home-artists .artist-heading-title-row .home-section-meta {
+                flex: 0 0 auto;
+                padding: 6px 9px;
+                border: 1px solid rgba(215, 183, 101, .14);
+                border-radius: 999px;
+                background: rgba(215, 183, 101, .07);
+                color: var(--text2);
+                font-size: .58rem;
+                letter-spacing: .04em;
             }
 
             .fx-home-v2 .home-artists .artist-view-controls {
                 display: grid;
-                grid-template-columns: minmax(96px, 1fr) auto auto;
+                grid-template-columns: minmax(0, 1fr) auto;
                 align-items: end;
                 justify-content: stretch;
-                gap: 6px;
+                gap: 12px;
                 width: 100%;
+                padding: 10px;
+                border: 1px solid rgba(255, 255, 255, .075);
+                border-radius: 15px;
+                background: linear-gradient(145deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .018));
+                box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035);
             }
 
             .fx-home-v2 .home-artists .artist-catalog-sort-wrap,
@@ -28944,9 +28976,10 @@
             .fx-home-v2 .home-artists .artist-catalog-sort {
                 width: 100%;
                 max-width: none;
-                min-height: 40px;
-                padding-inline: 10px 26px;
-                border-radius: 12px;
+                min-height: 42px;
+                padding-inline: 12px 30px;
+                border-radius: 11px;
+                background-color: rgba(15, 16, 15, .92);
                 font-size: .72rem;
             }
 
@@ -28956,26 +28989,19 @@
             }
 
             .fx-home-v2 .home-artists .artist-view-toggle {
-                grid-template-columns: repeat(4, 29px);
+                grid-template-columns: repeat(4, 30px);
                 gap: 2px;
-                padding: 3px;
-                border-radius: 11px;
+                padding: 4px;
+                border-radius: 12px;
+                background: rgba(9, 10, 9, .7);
             }
 
             .fx-home-v2 .home-artists .artist-view-option {
-                width: 29px;
-                min-width: 29px;
-                height: 34px;
-                min-height: 34px;
-                border-radius: 8px;
-            }
-
-            .fx-home-v2 .home-artists .artist-view-controls .home-section-meta {
-                align-self: end;
-                margin-bottom: 2px;
-                padding: 6px 8px;
+                width: 30px;
+                min-width: 30px;
+                height: 36px;
+                min-height: 36px;
                 border-radius: 9px;
-                font-size: .58rem;
             }
 
             .artist-detail-page .song-row.playing {
@@ -32022,7 +32048,7 @@ title: "Bore",
                     </div>
                 </section>
                 <section class="home-section home-artists">
-                    <div class="home-section-headline"><div><div class="home-section-kicker">${deps.uiIcon('users')}<span>Spotlight</span></div><div class="home-section-title">Popular Artists</div></div><div class="artist-view-controls"><label class="artist-catalog-sort-wrap"><span class="view-as-label">Sort artists</span><select class="artist-catalog-sort" aria-label="Sort artists" onchange="setArtistCatalogSort(this.value)"><option value="featured"${catalogSort === 'featured' ? ' selected' : ''}>Featured</option><option value="az"${catalogSort === 'az' ? ' selected' : ''}>A–Z</option><option value="za"${catalogSort === 'za' ? ' selected' : ''}>Z–A</option><option value="songs"${catalogSort === 'songs' ? ' selected' : ''}>Most songs</option></select></label>${viewModeControlHTML('artist', getArtistViewMode(), 'setArtistViewMode')}<div class="home-section-meta">${keys.length} Artists</div></div></div>
+                    <div class="home-section-headline"><div class="artist-heading-copy"><div class="home-section-kicker">${deps.uiIcon('users')}<span>Spotlight</span></div><div class="artist-heading-title-row"><div class="home-section-title">Popular Artists</div><div class="home-section-meta">${keys.length} artists</div></div></div><div class="artist-view-controls"><label class="artist-catalog-sort-wrap"><span class="view-as-label">Sort by</span><select class="artist-catalog-sort" aria-label="Sort artists" onchange="setArtistCatalogSort(this.value)"><option value="featured"${catalogSort === 'featured' ? ' selected' : ''}>Featured</option><option value="az"${catalogSort === 'az' ? ' selected' : ''}>A–Z</option><option value="za"${catalogSort === 'za' ? ' selected' : ''}>Z–A</option><option value="songs"${catalogSort === 'songs' ? ' selected' : ''}>Most songs</option></select></label>${viewModeControlHTML('artist', getArtistViewMode(), 'setArtistViewMode')}</div></div>
                     <div class="artists-grid ${getArtistViewClass()}">
                         ${keys.map((key) => artistCardHTML(key, artistEntryByKey)).join('')}
                     </div>
