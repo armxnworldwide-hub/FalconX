@@ -10428,8 +10428,9 @@
         }
         /* -- Audio Lab (Audio Suite) Improvements -- */
         .audio-suite-container {
-            padding: 32px 24px;
-            max-width: 1100px;
+            width: min(100%, 1480px);
+            max-width: none;
+            padding: 32px clamp(24px, 3vw, 48px);
             margin: 0 auto;
             animation: as-fadeIn 0.6s cubic-bezier(0.22, 1, 0.36, 1);
         }
@@ -16748,7 +16749,8 @@
 
                 /* Playback settings: a focused home for crossfade controls. */
                 .playback-settings-shell {
-                    max-width: 980px;
+                    width: min(100%, 1500px);
+                    max-width: none;
                     margin: 0 auto;
                     padding: 20px 24px calc(var(--player-h) + 34px);
                     display: grid;
@@ -33340,10 +33342,6 @@ title: "Bore",
                 if (showFeedback) showToast('Already downloaded');
                 return;
             }
-            if (!options.downloadAuthorized) {
-                const authorized = await requestDownloadPasskey();
-                if (!authorized) return;
-            }
             const existingItem = getDownloadQueueItem(song.file);
             if (existingItem) {
                 if (existingItem.status === 'error') {
@@ -37899,8 +37897,6 @@ title: "Bore",
                 refreshLikedDisplay();
                 return;
             }
-            const downloadAuthorized = await requestDownloadPasskey();
-            if (!downloadAuthorized) return;
             likedDownloadAllBusy = true;
             if (button) {
                 button.disabled = true;
@@ -37924,7 +37920,7 @@ title: "Bore",
                     updateDpStats();
                 }
                 for (const song of remaining) {
-                    const id = await addToDlQueue(song, { toast: false, openPanel: false, downloadAuthorized: true });
+                    const id = await addToDlQueue(song, { toast: false, openPanel: false });
                     if (id) added++;
                 }
                 const scheduled = added + failedItems.length;
