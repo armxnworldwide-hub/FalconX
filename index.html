@@ -31694,8 +31694,18 @@ title: "Bore",
         };
     }
 
+    const artistCatalogCache = new WeakMap();
     function getArtistCatalogEntries(sourceArtists = artists) {
-        return Object.keys(sourceArtists).map((key) => getArtistCatalogEntry(key, sourceArtists)).filter(Boolean);
+        const keys = Object.keys(sourceArtists);
+        const signature = keys.map((key) => {
+            const artist = sourceArtists[key];
+            return `${key}\u0000${artist?.name || ''}\u0000${artist?.image || ''}\u0000${artist?.songs?.length || 0}`;
+        }).join('\u0001');
+        const cached = artistCatalogCache.get(sourceArtists);
+        if (cached?.signature === signature) return cached.entries;
+        const entries = keys.map((key) => getArtistCatalogEntry(key, sourceArtists)).filter(Boolean);
+        artistCatalogCache.set(sourceArtists, { signature, entries });
+        return entries;
     }
 
     function getArtistDisplayNameByKey(key, fallback = '', sourceArtists = artists) {
@@ -31707,6 +31717,8 @@ title: "Bore",
         const getCurrentArtistKey = () => deps.getCurrentArtistKey();
         const getCurrentSongs = () => deps.getCurrentSongs();
         const getCurrentSong = () => deps.getCurrentSong();
+        let cachedLibraryCatalog = null;
+        let cachedLibrarySongPool = null;
 
         function buildSidebar() {
             const sb = document.getElementById('sidebarArtists');
@@ -31729,8 +31741,19 @@ title: "Bore",
         }
 
         function buildLibrarySongPool() {
+            const catalog = getArtistCatalogEntries();
+            if (cachedLibraryCatalog === catalog && cachedLibrarySongPool) {
+                const playCounts = deps.getSongPlayCounts();
+                const likedSongs = deps.getLikedSongs();
+                cachedLibrarySongPool.forEach((song) => {
+                    song.playCount = song.plays = playCounts[song.file] || 0;
+                    song.liked = likedSongs.has(song.file);
+                    song.downloaded = deps.isDownloaded(song.file);
+                });
+                return cachedLibrarySongPool;
+            }
             const pool = [];
-            getArtistCatalogEntries().forEach((entry) => {
+            catalog.forEach((entry) => {
                 entry.songs.forEach((song, idx) => {
                     if (song.unavailable) return;
                     const normalized = deps.normalizeSongForSorting({
@@ -31747,7 +31770,9 @@ title: "Bore",
                     });
                 });
             });
-            return pool;
+            cachedLibraryCatalog = catalog;
+            cachedLibrarySongPool = pool;
+            return cachedLibrarySongPool;
         }
 
         function artistCardHTML(key, artistEntryByKey) {
@@ -31882,8 +31907,6 @@ title: "Bore",
             deps.initSearchClear();
             deps.renderLucideIcons(mainArea);
             deps.scheduleNewBadgeExpiryRefresh(mainArea);
-            console.log("Unique artists:", artistEntries.length);
-            console.log("Rendered artist cards:", mainArea.querySelectorAll('.home-artists .artist-card').length);
         }
 
         function getSortedArtistSongs(key, type = getSortType()) {
