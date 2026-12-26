@@ -23670,6 +23670,26 @@
             gap: 9px;
         }
 
+        .artist-catalog-sort-wrap {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+            flex: 0 0 auto;
+        }
+
+        .artist-catalog-sort {
+            min-height: 34px;
+            max-width: 132px;
+            padding: 0 28px 0 10px;
+            border: 1px solid rgba(255, 255, 255, .11);
+            border-radius: 10px;
+            background: var(--surface2);
+            color: var(--text);
+            font: 700 .7rem var(--font-ui);
+            cursor: pointer;
+        }
+
         .fx-home-v2 .home-artists .artists-grid.is-list {
             display: flex;
             flex-direction: column;
@@ -27893,6 +27913,11 @@
                 gap: 8px;
             }
 
+            .artist-catalog-sort {
+                min-height: 36px;
+                max-width: 116px;
+            }
+
             .playlist-view-toggle,
             .artist-view-toggle {
                 grid-template-columns: repeat(4, 30px);
@@ -28889,6 +28914,70 @@
                 transition-duration: .01ms !important;
             }
         }
+
+        @media (max-width: 768px) {
+            .fx-home-v2 .home-artists .home-section-headline {
+                grid-template-columns: minmax(0, 1fr) !important;
+                align-items: start;
+                gap: 12px;
+                margin-bottom: 14px;
+            }
+
+            .fx-home-v2 .home-artists .artist-view-controls {
+                display: grid;
+                grid-template-columns: minmax(96px, 1fr) auto auto;
+                align-items: end;
+                justify-content: stretch;
+                gap: 6px;
+                width: 100%;
+            }
+
+            .fx-home-v2 .home-artists .artist-catalog-sort-wrap,
+            .fx-home-v2 .home-artists .view-as-control {
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 5px;
+                min-width: 0;
+            }
+
+            .fx-home-v2 .home-artists .artist-catalog-sort {
+                width: 100%;
+                max-width: none;
+                min-height: 40px;
+                padding-inline: 10px 26px;
+                border-radius: 12px;
+                font-size: .72rem;
+            }
+
+            .fx-home-v2 .home-artists .view-as-label {
+                padding-left: 2px;
+                font-size: .58rem;
+            }
+
+            .fx-home-v2 .home-artists .artist-view-toggle {
+                grid-template-columns: repeat(4, 29px);
+                gap: 2px;
+                padding: 3px;
+                border-radius: 11px;
+            }
+
+            .fx-home-v2 .home-artists .artist-view-option {
+                width: 29px;
+                min-width: 29px;
+                height: 34px;
+                min-height: 34px;
+                border-radius: 8px;
+            }
+
+            .fx-home-v2 .home-artists .artist-view-controls .home-section-meta {
+                align-self: end;
+                margin-bottom: 2px;
+                padding: 6px 8px;
+                border-radius: 9px;
+                font-size: .58rem;
+            }
+        }
     </style>
 </head>
 
@@ -29658,6 +29747,10 @@
                     title: "Eyes On Me",
                     file: "Sidhu Moosewala/Eyes On Me.mp3",
                     poster: "images/Eyes On Me.jpeg"
+                }, {
+                    title: "Phantom Ferrari",
+                    file: "Sidhu Moosewala/Phantom Ferrari.mp3",
+                    poster: "images/Phantom Ferrari.jpeg"
                 },{
                     title: "Kaali Hoodie",
                     file: "Sidhu Moosewala/Kaali Hoodie.mp3",
@@ -31719,6 +31812,17 @@ title: "Bore",
         const getCurrentSong = () => deps.getCurrentSong();
         let cachedLibraryCatalog = null;
         let cachedLibrarySongPool = null;
+        const artistCatalogSortModes = ['featured', 'az', 'za', 'songs'];
+        function getArtistCatalogSort() {
+            const saved = localStorage.getItem('falcon_artist_catalog_sort');
+            return artistCatalogSortModes.includes(saved) ? saved : 'songs';
+        }
+
+        function setArtistCatalogSort(mode) {
+            const nextMode = artistCatalogSortModes.includes(mode) ? mode : 'featured';
+            localStorage.setItem('falcon_artist_catalog_sort', nextMode);
+            loadArtists();
+        }
 
         function buildSidebar() {
             const sb = document.getElementById('sidebarArtists');
@@ -31785,7 +31889,13 @@ title: "Bore",
         function loadArtists() {
             deps.setNavActive('navHome');
             deps.setMobileBack(false);
-            const artistEntries = getArtistCatalogEntries();
+            const artistEntries = [...getArtistCatalogEntries()];
+            const catalogSort = getArtistCatalogSort();
+            if (catalogSort !== 'featured') {
+                const counts = new Map(artistEntries.map((entry) => [entry.key, entry.songs.reduce((count, song) => count + (song.unavailable ? 0 : 1), 0)]));
+                if (catalogSort === 'songs') artistEntries.sort((a, b) => counts.get(b.key) - counts.get(a.key) || a.name.localeCompare(b.name));
+                else artistEntries.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }) * (catalogSort === 'za' ? -1 : 1));
+            }
             const keys = artistEntries.map((entry) => entry.key);
             const artistEntryByKey = Object.fromEntries(artistEntries.map((entry) => [entry.key, entry]));
             const songPool = buildLibrarySongPool();
@@ -31898,7 +32008,7 @@ title: "Bore",
                     </div>
                 </section>
                 <section class="home-section home-artists">
-                    <div class="home-section-headline"><div><div class="home-section-kicker">${deps.uiIcon('users')}<span>Spotlight</span></div><div class="home-section-title">Popular Artists</div></div><div class="artist-view-controls">${viewModeControlHTML('artist', getArtistViewMode(), 'setArtistViewMode')}<div class="home-section-meta">${keys.length} Artists</div></div></div>
+                    <div class="home-section-headline"><div><div class="home-section-kicker">${deps.uiIcon('users')}<span>Spotlight</span></div><div class="home-section-title">Popular Artists</div></div><div class="artist-view-controls"><label class="artist-catalog-sort-wrap"><span class="view-as-label">Sort artists</span><select class="artist-catalog-sort" aria-label="Sort artists" onchange="setArtistCatalogSort(this.value)"><option value="featured"${catalogSort === 'featured' ? ' selected' : ''}>Featured</option><option value="az"${catalogSort === 'az' ? ' selected' : ''}>A–Z</option><option value="za"${catalogSort === 'za' ? ' selected' : ''}>Z–A</option><option value="songs"${catalogSort === 'songs' ? ' selected' : ''}>Most songs</option></select></label>${viewModeControlHTML('artist', getArtistViewMode(), 'setArtistViewMode')}<div class="home-section-meta">${keys.length} Artists</div></div></div>
                     <div class="artists-grid ${getArtistViewClass()}">
                         ${keys.map((key) => artistCardHTML(key, artistEntryByKey)).join('')}
                     </div>
@@ -32080,6 +32190,7 @@ title: "Bore",
             shuffleArtist,
             openArtistAndPlay,
             searchArtistCardHTML,
+            setArtistCatalogSort,
             setSidebarActive
         };
     }
@@ -41036,7 +41147,7 @@ title: "Bore",
         }
 
         window.playSong = playSong; window.next = next; window.previous = previous; window.togglePlay = togglePlay; window.toggleShuffle = toggleShuffle; window.toggleRepeat = toggleRepeat; window.toggleMute = toggleMute;
-        window.toggleQueuePanel = toggleQueuePanel; window.addToQueue = addToQueue; window.openArtist = openArtist; window.loadArtists = loadArtists; window.showLikedSongs = showLikedSongs; window.showDownloads = showDownloads; window.showPlaylists = showPlaylists; window.setPlaylistViewMode = setPlaylistViewMode; window.setArtistViewMode = setArtistViewMode; window.refreshLikedDisplay = refreshLikedDisplay;
+        window.toggleQueuePanel = toggleQueuePanel; window.addToQueue = addToQueue; window.openArtist = openArtist; window.loadArtists = loadArtists; window.showLikedSongs = showLikedSongs; window.showDownloads = showDownloads; window.showPlaylists = showPlaylists; window.setPlaylistViewMode = setPlaylistViewMode; window.setArtistViewMode = setArtistViewMode; window.setArtistCatalogSort = artistController.setArtistCatalogSort; window.refreshLikedDisplay = refreshLikedDisplay;
         window.playArtist = playArtist; window.shuffleArtist = shuffleArtist; window.toggleLike = toggleLike; window.globalSearch = globalSearch; window.desktopHeaderSearch = desktopHeaderSearch; window.clearSearch = clearSearch; window.clearDesktopSearch = clearDesktopSearch; window.toggleEqPanel = () => renderAudioPage(); window.setEqMode = (mode) => applyAudioPreset(mode.charAt(0).toUpperCase() + mode.slice(1));
         window.renderStatsPage = renderStatsPage; window.renderAudioPage = renderAudioPage; window.renderSettingsPage = renderSettingsPage; window.setVizMode = setVizMode; window.updateEffect = updateEffect; window.updateEQBand = updateEQBand; window.applyAudioPreset = applyAudioPreset; window.resetEQ = resetEQ; window.toggleEqualizer = toggleEqualizer; window.updatePreamp = updatePreamp; window.updatePan = updatePan; window.updateCompressor = updateCompressor; window.saveCustomPreset = saveCustomPreset; window.setCrossfadeSeconds = setCrossfadeSeconds; window.setCrossfadeEnabled = setCrossfadeEnabled; window.setCrossfadeCurve = setCrossfadeCurve; window.setAutoplayNext = setAutoplayNext; window.setResumePlaybackEnabled = setResumePlaybackEnabled; window.setPlaybackVolume = setPlaybackVolume; window.setShuffleEnabled = setShuffleEnabled; window.setRepeatEnabled = setRepeatEnabled; window.setPlaybackRate = setPlaybackRate; window.cyclePlaybackRate = cyclePlaybackRate; window.setSleepTimer = setSleepTimer; window.clearListeningHistory = clearListeningHistory;
         window.__getCloudPlaybackPreferences = () => ({
