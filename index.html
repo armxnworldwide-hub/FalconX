@@ -23671,6 +23671,7 @@
         }
 
         .artist-catalog-sort-wrap {
+            position: relative;
             display: inline-flex;
             flex-direction: column;
             align-items: flex-start;
@@ -23679,6 +23680,10 @@
         }
 
         .artist-catalog-sort {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
             min-height: 34px;
             max-width: 132px;
             padding: 0 28px 0 10px;
@@ -23688,6 +23693,79 @@
             color: var(--text);
             font: 700 .7rem var(--font-ui);
             cursor: pointer;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .artist-catalog-sort > .lucide {
+            width: 14px;
+            height: 14px;
+            color: var(--text2);
+            flex: 0 0 auto;
+            transition: transform .18s ease;
+        }
+
+        .artist-catalog-sort[aria-expanded="true"] > .lucide {
+            transform: rotate(180deg);
+        }
+
+        .artist-sort-menu {
+            position: absolute;
+            z-index: 1200;
+            top: calc(100% + 7px);
+            left: 0;
+            display: none;
+            width: max(100%, 168px);
+            padding: 5px;
+            border: 1px solid rgba(215, 183, 101, .2);
+            border-radius: 13px;
+            background: #171815;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, .56), inset 0 1px 0 rgba(255, 255, 255, .04);
+        }
+
+        .artist-sort-menu.open {
+            display: grid;
+            animation: artistSortMenuIn 150ms cubic-bezier(.2, .8, .2, 1) both;
+        }
+
+        .artist-sort-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            min-height: 38px;
+            padding: 0 10px;
+            border: 0;
+            border-radius: 9px;
+            background: transparent;
+            color: var(--text2);
+            font: 650 .72rem var(--font-ui);
+            text-align: left;
+            cursor: pointer;
+            transition: color .14s ease, background .14s ease;
+        }
+
+        .artist-sort-option:hover,
+        .artist-sort-option:focus-visible {
+            outline: none;
+            background: rgba(215, 183, 101, .09);
+            color: var(--text);
+        }
+
+        .artist-sort-option.is-active {
+            background: rgba(215, 183, 101, .13);
+            color: var(--accent2);
+        }
+
+        .artist-sort-option .lucide {
+            width: 15px;
+            height: 15px;
+            color: var(--accent);
+        }
+
+        @keyframes artistSortMenuIn {
+            from { opacity: 0; transform: translateY(-4px) scale(.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
         .fx-home-v2 .home-artists .artists-grid.is-list {
@@ -31858,6 +31936,10 @@ title: "Bore",
             return artistCatalogSortModes.includes(saved) ? saved : 'songs';
         }
 
+        function getArtistCatalogSortLabel(mode = getArtistCatalogSort()) {
+            return ({ featured: 'Featured', az: 'A–Z', za: 'Z–A', songs: 'Most songs' })[mode] || 'Most songs';
+        }
+
         function setArtistCatalogSort(mode) {
             const nextMode = artistCatalogSortModes.includes(mode) ? mode : 'featured';
             localStorage.setItem('falcon_artist_catalog_sort', nextMode);
@@ -31931,6 +32013,7 @@ title: "Bore",
             deps.setMobileBack(false);
             const artistEntries = [...getArtistCatalogEntries()];
             const catalogSort = getArtistCatalogSort();
+            const catalogSortLabel = getArtistCatalogSortLabel(catalogSort);
             if (catalogSort !== 'featured') {
                 const counts = new Map(artistEntries.map((entry) => [entry.key, entry.songs.reduce((count, song) => count + (song.unavailable ? 0 : 1), 0)]));
                 if (catalogSort === 'songs') artistEntries.sort((a, b) => counts.get(b.key) - counts.get(a.key) || a.name.localeCompare(b.name));
@@ -32048,7 +32131,7 @@ title: "Bore",
                     </div>
                 </section>
                 <section class="home-section home-artists">
-                    <div class="home-section-headline"><div class="artist-heading-copy"><div class="home-section-kicker">${deps.uiIcon('users')}<span>Spotlight</span></div><div class="artist-heading-title-row"><div class="home-section-title">Popular Artists</div><div class="home-section-meta">${keys.length} artists</div></div></div><div class="artist-view-controls"><label class="artist-catalog-sort-wrap"><span class="view-as-label">Sort by</span><select class="artist-catalog-sort" aria-label="Sort artists" onchange="setArtistCatalogSort(this.value)"><option value="featured"${catalogSort === 'featured' ? ' selected' : ''}>Featured</option><option value="az"${catalogSort === 'az' ? ' selected' : ''}>A–Z</option><option value="za"${catalogSort === 'za' ? ' selected' : ''}>Z–A</option><option value="songs"${catalogSort === 'songs' ? ' selected' : ''}>Most songs</option></select></label>${viewModeControlHTML('artist', getArtistViewMode(), 'setArtistViewMode')}</div></div>
+                    <div class="home-section-headline"><div class="artist-heading-copy"><div class="home-section-kicker">${deps.uiIcon('users')}<span>Spotlight</span></div><div class="artist-heading-title-row"><div class="home-section-title">Popular Artists</div><div class="home-section-meta">${keys.length} artists</div></div></div><div class="artist-view-controls"><div class="artist-catalog-sort-wrap"><span class="view-as-label">Sort by</span><button class="artist-catalog-sort" type="button" aria-label="Sort artists, currently ${deps.escH(catalogSortLabel)}" aria-haspopup="menu" aria-expanded="false" onclick="event.stopPropagation();toggleArtistSortMenu(this)"><span>${deps.escH(catalogSortLabel)}</span>${deps.uiIcon('chevron-down')}</button><div class="artist-sort-menu" role="menu" aria-label="Sort artists">${[['featured','Featured'],['az','A–Z'],['za','Z–A'],['songs','Most songs']].map(([value,label]) => `<button class="artist-sort-option${catalogSort === value ? ' is-active' : ''}" type="button" role="menuitemradio" aria-checked="${catalogSort === value}" onclick="event.stopPropagation();setArtistCatalogSort('${value}')"><span>${label}</span>${catalogSort === value ? deps.uiIcon('check') : ''}</button>`).join('')}</div></div>${viewModeControlHTML('artist', getArtistViewMode(), 'setArtistViewMode')}</div></div>
                     <div class="artists-grid ${getArtistViewClass()}">
                         ${keys.map((key) => artistCardHTML(key, artistEntryByKey)).join('')}
                     </div>
@@ -41188,6 +41271,19 @@ title: "Bore",
 
         window.playSong = playSong; window.next = next; window.previous = previous; window.togglePlay = togglePlay; window.toggleShuffle = toggleShuffle; window.toggleRepeat = toggleRepeat; window.toggleMute = toggleMute;
         window.toggleQueuePanel = toggleQueuePanel; window.addToQueue = addToQueue; window.openArtist = openArtist; window.loadArtists = loadArtists; window.showLikedSongs = showLikedSongs; window.showDownloads = showDownloads; window.showPlaylists = showPlaylists; window.setPlaylistViewMode = setPlaylistViewMode; window.setArtistViewMode = setArtistViewMode; window.setArtistCatalogSort = artistController.setArtistCatalogSort; window.refreshLikedDisplay = refreshLikedDisplay;
+        window.toggleArtistSortMenu = (button) => {
+            const menu = button?.nextElementSibling;
+            if (!menu) return;
+            const isOpen = menu.classList.toggle('open');
+            button.setAttribute('aria-expanded', String(isOpen));
+        };
+        document.addEventListener('click', (event) => {
+            document.querySelectorAll('.artist-catalog-sort[aria-expanded="true"]').forEach((button) => {
+                if (button.contains(event.target)) return;
+                button.setAttribute('aria-expanded', 'false');
+                button.nextElementSibling?.classList.remove('open');
+            });
+        });
         window.playArtist = playArtist; window.shuffleArtist = shuffleArtist; window.toggleLike = toggleLike; window.globalSearch = globalSearch; window.desktopHeaderSearch = desktopHeaderSearch; window.clearSearch = clearSearch; window.clearDesktopSearch = clearDesktopSearch; window.toggleEqPanel = () => renderAudioPage(); window.setEqMode = (mode) => applyAudioPreset(mode.charAt(0).toUpperCase() + mode.slice(1));
         window.renderStatsPage = renderStatsPage; window.renderAudioPage = renderAudioPage; window.renderSettingsPage = renderSettingsPage; window.setVizMode = setVizMode; window.updateEffect = updateEffect; window.updateEQBand = updateEQBand; window.applyAudioPreset = applyAudioPreset; window.resetEQ = resetEQ; window.toggleEqualizer = toggleEqualizer; window.updatePreamp = updatePreamp; window.updatePan = updatePan; window.updateCompressor = updateCompressor; window.saveCustomPreset = saveCustomPreset; window.setCrossfadeSeconds = setCrossfadeSeconds; window.setCrossfadeEnabled = setCrossfadeEnabled; window.setCrossfadeCurve = setCrossfadeCurve; window.setAutoplayNext = setAutoplayNext; window.setResumePlaybackEnabled = setResumePlaybackEnabled; window.setPlaybackVolume = setPlaybackVolume; window.setShuffleEnabled = setShuffleEnabled; window.setRepeatEnabled = setRepeatEnabled; window.setPlaybackRate = setPlaybackRate; window.cyclePlaybackRate = cyclePlaybackRate; window.setSleepTimer = setSleepTimer; window.clearListeningHistory = clearListeningHistory;
         window.__getCloudPlaybackPreferences = () => ({
