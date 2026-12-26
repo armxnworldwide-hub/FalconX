@@ -32414,10 +32414,15 @@ title: "Bore",
             for (const name of names) {
                 try {
                     const cache = await caches.open(name);
-                    for (const candidate of candidates) {
-                        const match = await cache.match(candidate, { ignoreSearch: true });
-                        if (match) return { cache, response: match, cacheName: name, key: candidate };
-                    }
+                    const primary = candidates[0];
+                    const directMatch = await cache.match(primary, { ignoreSearch: true });
+                    if (directMatch) return { cache, response: directMatch, cacheName: name, key: primary };
+                    const fallbacks = candidates.slice(1);
+                    const fallbackMatches = await Promise.all(fallbacks.map((candidate) =>
+                        cache.match(candidate, { ignoreSearch: true }).then((response) => ({ candidate, response }))
+                    ));
+                    const fallback = fallbackMatches.find((entry) => entry.response);
+                    if (fallback) return { cache, response: fallback.response, cacheName: name, key: fallback.candidate };
                 } catch (e) {}
             }
             return null;
@@ -32474,10 +32479,11 @@ title: "Bore",
 
         function canWarmUpcomingTracks() {
             const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-            if (!connection) return true;
-            if (connection.saveData) return false;
-            if (/^(slow-2g|2g)$/i.test(connection.effectiveType || '')) return false;
-            if (Number.isFinite(connection.downlink) && connection.downlink < 1.5) return false;
+            if (connection?.saveData) return false;
+            if (/^(slow-2g|2g|3g)$/i.test(connection?.effectiveType || '')) return false;
+            if (Number.isFinite(connection?.downlink) && connection.downlink < 2) return false;
+            if (currentSong && audio.paused) return false;
+            if (currentSong && !audio.paused && audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) return false;
             return true;
         }
 
@@ -32525,11 +32531,12 @@ title: "Bore",
 
         function scheduleSmartPreload(reason = 'playback') {
             const token = ++preloadRunToken;
-            prepareCrossfadeNextSource();
             window.clearTimeout(preloadTimer);
             if (!canWarmUpcomingTracks()) return;
             preloadTimer = window.setTimeout(async () => {
                 if (token !== preloadRunToken) return;
+                if (!canWarmUpcomingTracks()) return;
+                prepareCrossfadeNextSource();
                 const upcoming = getUpcomingSongs(SMART_PRELOAD_LIMIT);
                 for (const song of upcoming) {
                     if (token !== preloadRunToken) return;
@@ -32537,7 +32544,7 @@ title: "Bore",
                     if (!ok && !canUseNetwork()) break;
                 }
                 await trimSmartPreloadCache(upcoming);
-            }, reason === 'queue-change' ? 180 : 420);
+            }, reason === 'queue-change' ? 700 : 1800);
         }
 
         function findNextDownloadedIndex(startIndex = 0) {
@@ -36876,7 +36883,6 @@ title: "Bore",
             renderQueuePanel();
             syncPlaybackModeUI();
             updateNowPlayingIndicator();
-            scheduleSmartPreload('playback');
             return true;
         }
 
@@ -40191,6 +40197,7 @@ title: "Bore",
             updateMediaSessionPlaybackState();
             updateMediaSessionPosition();
             primeCrossfadeOutgoingAudio();
+            scheduleSmartPreload('playback-ready');
         });
         audio.addEventListener('waiting', () => {
             setPlaybackBuffering(true);
