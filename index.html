@@ -29118,6 +29118,84 @@
         body:not(.loading) .fav-song-row.playing .fav-song-num::before {
             animation: none !important;
         }
+
+        body:not(.loading) .song-row.playing,
+        body:not(.loading) .playlist-song-row.playing,
+        body:not(.loading) .fav-song-row.playing {
+            border-color: rgba(53, 225, 220, .3) !important;
+            background: linear-gradient(110deg, rgba(53, 225, 220, .12), rgba(200, 245, 66, .075) 62%, rgba(200, 245, 66, .035)) !important;
+            box-shadow: inset 3px 0 0 #35e1dc, inset 0 0 0 1px rgba(200, 245, 66, .08) !important;
+        }
+
+        body:not(.loading) .song-row.playing .song-num::before,
+        body:not(.loading) .song-row.playing .song-num::after,
+        body:not(.loading) .playlist-song-row.playing .ps-num::before,
+        body:not(.loading) .playlist-song-row.playing .ps-num::after,
+        body:not(.loading) .fav-song-row.playing .fav-song-num::before,
+        body:not(.loading) .fav-song-row.playing .fav-song-num::after {
+            display: none !important;
+        }
+
+        body:not(.loading) .song-row.playing .song-num .eq-bars,
+        body:not(.loading) .playlist-song-row.playing .ps-num .eq-bars,
+        body:not(.loading) .fav-song-row.playing .fav-song-num .eq-bars {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 3px !important;
+            width: 22px !important;
+            height: 22px !important;
+        }
+
+        body:not(.loading) .song-row.playing .eq-bar,
+        body:not(.loading) .playlist-song-row.playing .eq-bar,
+        body:not(.loading) .fav-song-row.playing .eq-bar {
+            width: 3px !important;
+            height: 15px;
+            border-radius: 4px !important;
+            background: linear-gradient(180deg, #c8f542, #35e1dc) !important;
+            transform-origin: center;
+            animation: playingEqualizer 1.15s ease-in-out infinite alternate !important;
+        }
+
+        body:not(.loading) .playing .eq-bar:nth-child(2) {
+            height: 19px;
+            animation-delay: -.65s !important;
+        }
+
+        body:not(.loading) .playing .eq-bar:nth-child(3) {
+            height: 12px;
+            animation-delay: -.3s !important;
+        }
+
+        @keyframes playingEqualizer {
+            from { transform: scaleY(.42); opacity: .72; }
+            to { transform: scaleY(1); opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .artist-detail-page .song-row.playing .song-num {
+                display: grid !important;
+                position: absolute;
+                left: 30px;
+                bottom: 5px;
+                top: auto;
+                width: 23px;
+                height: 23px;
+                border-radius: 8px;
+                background: #111815;
+                border: 1px solid rgba(53, 225, 220, .4);
+                z-index: 2;
+                pointer-events: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            body:not(.loading) .playing .eq-bar {
+                animation: none !important;
+                transform: scaleY(.8);
+            }
+        }
     </style>
 </head>
 
