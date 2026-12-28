@@ -33934,35 +33934,40 @@ title: "Bore",
                     const total = parseInt(contentLength, 10);
                     next.bytesTotal = Number.isFinite(total) ? total : 0;
                     const reader = resp.body.getReader();
-                    const chunks = [];
                     let received = 0;
                     let prevBytes = 0;
                     let prevTime = performance.now();
-                    while (true) {
-                        const {
-                            done,
-                            value
-                        } = await reader.read();
-                        if (done) break;
-                        chunks.push(value);
-                        received += value.length;
-                        next.bytesDone = received;
-                        const now = performance.now();
-                        const dt = Math.max(16, now - prevTime) / 1000;
-                        const dBytes = Math.max(0, received - prevBytes);
-                        const instantRate = dBytes / dt;
-                        next.rateBps = next.rateBps > 0 ? (next.rateBps * 0.72 + instantRate * 0.28) : instantRate;
-                        prevBytes = received;
-                        prevTime = now;
-                        const left = Math.max(0, total - received);
-                        next.etaSec = next.rateBps > 0 ? (left / next.rateBps) : 0;
-                        next.progress = Math.round(10 + (received / total) * 85);
-                        renderDpItem(next);
-                    }
-                    const blob = new Blob(chunks);
-                    await cache.put(url, new Response(blob, {
+                    let lastPaint = 0;
+                    const stream = new ReadableStream({
+                        async pull(controller) {
+                            const { done, value } = await reader.read();
+                            if (done) {
+                                controller.close();
+                                return;
+                            }
+                            received += value.length;
+                            next.bytesDone = received;
+                            const now = performance.now();
+                            const dt = Math.max(16, now - prevTime) / 1000;
+                            const dBytes = Math.max(0, received - prevBytes);
+                            const instantRate = dBytes / dt;
+                            next.rateBps = next.rateBps > 0 ? (next.rateBps * 0.72 + instantRate * 0.28) : instantRate;
+                            prevBytes = received;
+                            prevTime = now;
+                            const left = Math.max(0, total - received);
+                            next.etaSec = next.rateBps > 0 ? (left / next.rateBps) : 0;
+                            next.progress = Math.round(10 + (received / total) * 85);
+                            if (now - lastPaint >= 100) {
+                                renderDpItem(next);
+                                lastPaint = now;
+                            }
+                            controller.enqueue(value);
+                        },
+                        cancel(reason) { return reader.cancel(reason); }
+                    });
+                    await cache.put(url, new Response(stream, {
                         headers: {
-                            'Content-Type': 'audio/mpeg'
+                            'Content-Type': resp.headers.get('Content-Type') || 'audio/mpeg'
                         }
                     }));
                 } else {
@@ -33973,17 +33978,12 @@ title: "Bore",
                     next.bytesDone = next.bytesDone || 0;
                     renderDpItem(next);
                 }
-                try {
-                    const ir = await fetch(next.song.poster, {
-                        signal: dlAbortController.signal
-                    });
-                    if (ir.ok) await cache.put(next.song.poster, ir);
-                } catch (e) {}
                 await putOfflineTrackRecord(next.song, 'download');
                 downloadedFiles.add(next.song.file);
                 downloadedSongMeta[next.song.file] = Date.now();
                 saveDownloaded();
                 next.status = 'done';
+                void cacheArtworkForSong(next.song);
                 next.progress = 100;
                 next.etaSec = 0;
                 next.rateBps = 0;
@@ -41447,7 +41447,7 @@ title: "Bore",
                         { opacity: .35, transform: 'translate3d(34px, 0, 0)' },
                         { opacity: 1, transform: 'translate3d(0, 0, 0)' }
                     ], {
-                        duration: 360,
+                        duration: 200,
                         easing: 'cubic-bezier(.22, 1, .36, 1)'
                     });
                 });
@@ -41472,7 +41472,7 @@ title: "Bore",
                     { opacity: 0, transform: 'scaleX(0)' },
                     { opacity: 1, transform: 'scaleX(.72)', offset: .34 },
                     { opacity: 0, transform: 'scaleX(1)' }
-                ], { duration: 430, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+                ], { duration: 240, easing: 'cubic-bezier(.22, 1, .36, 1)' });
                 sweepAnimation.onfinish = () => {
                     if (token === sweepToken) sweep.remove();
                 };
