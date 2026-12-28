@@ -29096,6 +29096,28 @@
                 min-width: 0;
             }
         }
+
+        /* Keep the listening screen still between section changes. */
+        body:not(.loading) .main *,
+        body:not(.loading) .sidebar *,
+        body:not(.loading) .player *,
+        body:not(.loading) .mobile-nav *,
+        body:not(.loading) #fullscreenPlayer * {
+            animation: none !important;
+        }
+
+        body:not(.loading) .song-row.playing::before,
+        body:not(.loading) .playlist-song-row.playing::before,
+        body:not(.loading) .fav-song-row.playing::before {
+            display: none !important;
+            animation: none !important;
+        }
+
+        body:not(.loading) .song-row.playing .song-num::before,
+        body:not(.loading) .playlist-song-row.playing .ps-num::before,
+        body:not(.loading) .fav-song-row.playing .fav-song-num::before {
+            animation: none !important;
+        }
     </style>
 </head>
 
@@ -32161,6 +32183,7 @@ title: "Bore",
         function openArtist(key) {
             const a = getArtistCatalogEntry(key);
             if (!a) return;
+            markSectionNavigation('artist:' + key);
             const sortedSongs = getSortedArtistSongs(key);
             deps.setCurrentArtistKey(key);
             deps.setCurrentSongs(sortedSongs);
@@ -34907,6 +34930,7 @@ title: "Bore",
         function openPlaylist(id) {
             const pl = playlists[id];
             if (!pl) return;
+            markSectionNavigation('playlist:' + id);
             const mainArea = document.getElementById('mainArea');
             const preserveScroll = currentPlaylistId === id && !!mainArea?.querySelector('.playlist-detail-page');
             const preservedScrollTop = preserveScroll ? mainArea.scrollTop : 0;
@@ -38720,6 +38744,7 @@ title: "Bore",
             syncDesktopSearchValue(rawQuery);
             if(!q){syncDesktopSearchValue('');loadArtists();return;}
             if (rawQuery === lastSearchRenderQuery && document.getElementById('searchBar')) return;
+            markSectionNavigation('search');
             lastSearchRenderQuery = rawQuery;
             setMobileBack(false);
             const index = getSearchIndex();
@@ -41233,7 +41258,7 @@ title: "Bore",
         function fmt(s) { return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'); }
         function setMobileBack(show) { const b=document.getElementById('mobileBackBtn'); if(b)b.classList.toggle('hidden',!show); }
         function syncMobileNavActive(tab) { const nav = document.getElementById('mobileNav'); if (!nav) return; nav.querySelectorAll('.mnav-btn').forEach((btn) => { btn.classList.toggle('active', btn.dataset.tab === tab); }); }
-        function setNavActive(id) { document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active')); const e=document.getElementById(id); if(e)e.classList.add('active'); if (id === 'navFav') syncMobileNavActive('fav'); else if (id === 'navPlaylists' || id === 'navDownloads') syncMobileNavActive('library'); else if (id === 'navStats') syncMobileNavActive('stats'); else if (id === 'navAudio') syncMobileNavActive('audio'); else syncMobileNavActive('home'); }
+        function setNavActive(id) { markSectionNavigation(id); document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active')); const e=document.getElementById(id); if(e)e.classList.add('active'); if (id === 'navFav') syncMobileNavActive('fav'); else if (id === 'navPlaylists' || id === 'navDownloads') syncMobileNavActive('library'); else if (id === 'navStats') syncMobileNavActive('stats'); else if (id === 'navAudio') syncMobileNavActive('audio'); else syncMobileNavActive('home'); }
         function escH(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
         function escA(s) { return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
         let toastTimer; function showToast(msg, duration = 2200) { const t=document.getElementById('toast'); t.textContent=msg; t.style.opacity='1'; t.style.translate='0 0'; clearTimeout(toastTimer); toastTimer=setTimeout(()=>{t.style.opacity='0';t.style.translate='0 8px';},duration); }
@@ -41316,23 +41341,28 @@ title: "Bore",
         placeSyncBadge();
         window.addEventListener('resize', placeSyncBadge, { passive: true });
 
+        let sectionMotionKey = '';
+        let sectionMotionPending = false;
+        function markSectionNavigation(key) {
+            if (key === sectionMotionKey) return;
+            sectionMotionPending = !!sectionMotionKey;
+            sectionMotionKey = key;
+        }
+
         function setupMainViewTransitions() {
             const mainArea = document.getElementById('mainArea');
             if (!mainArea || !('MutationObserver' in window)) return;
-            let hasShownView = mainArea.childElementCount > 0;
             let sweepToken = 0;
             const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
             const observer = new MutationObserver((changes) => {
                 if (!changes.some((change) => change.type === 'childList')) return;
                 if (!mainArea.childElementCount) return;
-                if (!hasShownView) {
-                    hasShownView = true;
-                    return;
-                }
-                if (reducedMotion.matches || typeof mainArea.animate !== 'function') return;
+                if (!sectionMotionPending) return;
                 const entering = changes.flatMap((change) => Array.from(change.addedNodes))
                     .filter((node) => node.nodeType === Node.ELEMENT_NODE && node.parentElement === mainArea && !node.dataset.viewMotion);
                 if (!entering.length) return;
+                sectionMotionPending = false;
+                if (reducedMotion.matches || typeof mainArea.animate !== 'function') return;
                 entering.forEach((node) => {
                     node.getAnimations().forEach((animation) => animation.cancel());
                     node.animate([
@@ -41391,7 +41421,6 @@ title: "Bore",
         let bulkSelectionState = { active: false, files: new Set(), suppressNextClick: false };
         setupSongRowSwipeGestures();
         setupMobileScrollPerformance();
-        initAmbientParticles();
         initKeyboardShortcuts();
         updateQueueIndicators();
         updateDpStats();
