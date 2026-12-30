@@ -39,6 +39,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&display=swap" rel="stylesheet">
     <style>
 
 *,
@@ -29194,6 +29195,46 @@
             body:not(.loading) .playing .eq-bar {
                 animation: none !important;
                 transform: scaleY(.8);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar-logo-block .logo-icon,
+            .sidebar-logo-block .logo-mobile-credit,
+            .sidebar-logo-block .logo-sub {
+                display: none !important;
+            }
+
+            .sidebar-logo-block .logo-wordmark {
+                display: flex !important;
+                align-items: center;
+                min-width: max-content;
+            }
+
+            .sidebar-logo-block .logo-word {
+                display: inline-block;
+                padding: 2px 4px 5px 1px;
+                font-family: 'Kaushan Script', 'Brush Script MT', cursive !important;
+                font-size: clamp(1.45rem, 6.2vw, 1.85rem) !important;
+                font-style: normal !important;
+                font-weight: 400 !important;
+                letter-spacing: -.045em !important;
+                line-height: 1.15;
+                background: linear-gradient(110deg, #f0ff9a 5%, #c8f542 43%, #35e1dc 95%);
+                -webkit-background-clip: text;
+                background-clip: text;
+                -webkit-text-fill-color: transparent;
+                text-shadow: none !important;
+                white-space: nowrap;
+            }
+
+            .sidebar-logo-block .logo-word .logo-letter {
+                display: inline !important;
+                opacity: 1 !important;
+                color: inherit !important;
+                -webkit-text-fill-color: transparent;
+                text-shadow: none !important;
+                animation: none !important;
             }
         }
     </style>
