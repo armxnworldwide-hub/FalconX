@@ -29237,6 +29237,62 @@
                 animation: none !important;
             }
         }
+        .profile-page {
+            width: min(100%, 940px);
+            margin: 0 auto;
+            padding: 32px 28px calc(120px + var(--safe-bottom));
+            display: grid;
+            gap: 18px;
+            color: var(--text);
+        }
+        .profile-eyebrow { color: var(--accent); font-size: .68rem; font-weight: 800; letter-spacing: .15em; }
+        .profile-page-heading h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); letter-spacing: -.045em; }
+        .profile-page p, .profile-form-footer span { color: var(--text2); font-size: .85rem; }
+        .profile-hero, .profile-form, .profile-settings, .profile-stat {
+            border: 1px solid var(--border2);
+            border-radius: 18px;
+            background: var(--surface);
+        }
+        .profile-hero {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px;
+            background: linear-gradient(120deg, var(--accent3), var(--surface) 65%);
+        }
+        .profile-photo { width: 72px; height: 72px; flex: 0 0 72px; border-radius: 50%; overflow: hidden; border: 2px solid var(--accent); }
+        .profile-photo img { width: 100%; height: 100%; object-fit: cover; }
+        .profile-hero h2 { font-size: 1.3rem; overflow-wrap: anywhere; }
+        .profile-account-badge { margin-left: auto; color: var(--accent); background: var(--accent3); padding: 6px 10px; border-radius: 999px; font-size: .7rem; white-space: nowrap; }
+        .profile-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+        .profile-stat { display: grid; gap: 4px; padding: 14px; }
+        .profile-stat svg { color: var(--accent); width: 18px; height: 18px; }
+        .profile-stat strong { font-size: 1.3rem; }
+        .profile-stat span { font-size: .72rem; color: var(--text2); }
+        .profile-form, .profile-settings { padding: 20px; display: grid; gap: 14px; }
+        .profile-form h2, .profile-settings h2 { font-size: 1.1rem; }
+        .profile-form > label { display: grid; gap: 6px; font-size: .8rem; font-weight: 700; }
+        .profile-form input:not([type="file"]), .profile-form textarea {
+            width: 100%; padding: 11px 12px; color: var(--text); background: var(--surface2);
+            border: 1px solid var(--border2); border-radius: 10px; font: inherit; resize: vertical;
+        }
+        .profile-photo-actions, .profile-form-footer { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .profile-photo-actions button, .profile-upload, .profile-save {
+            padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border2);
+            background: var(--surface2); color: var(--text); font: 700 .78rem var(--font-ui); cursor: pointer;
+        }
+        .profile-upload input { display: none; }
+        .profile-form-footer { justify-content: space-between; }
+        .profile-save { background: var(--accent); color: #17130b; border-color: transparent; }
+        .profile-settings button { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface2); color: var(--text); cursor: pointer; text-align: left; }
+        .profile-settings button span { flex: 1; }
+        .profile-settings button svg { width: 18px; height: 18px; color: var(--text2); }
+        @media (max-width: 768px) {
+            .profile-page { padding: 18px 14px calc(150px + var(--safe-bottom)); gap: 12px; }
+            .profile-hero, .profile-form, .profile-settings { padding: 14px; border-radius: 15px; }
+            .profile-photo { width: 52px; height: 52px; flex-basis: 52px; }
+            .profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        }
     </style>
 </head>
 
@@ -29337,6 +29393,7 @@
             <button class="nav-btn" id="navPlaylists" onclick="showPlaylists()" title="Playlists" aria-label="Playlists">
                 <span class="nav-icon-wrap"><i data-lucide="list-music" aria-hidden="true"></i></span> Playlists
             </button>
+            <button class="nav-btn" id="navProfile" onclick="showProfilePage()" title="Profile" aria-label="Profile"><i data-lucide="user-round" aria-hidden="true"></i><span>Profile</span></button>
             <button class="nav-btn" id="navStats" onclick="renderStatsPage()" title="Stats" aria-label="Stats">
                 <span class="nav-icon-wrap"><i data-lucide="chart-no-axes-column-increasing" aria-hidden="true"></i></span> Stats
             </button>
@@ -29666,6 +29723,7 @@
         </div>
         <div class="mobile-drawer-actions">
             <button class="mobile-drawer-link" onclick="closeMobileDrawer();loadArtists()"><i data-lucide="house" aria-hidden="true"></i><span>Home</span></button>
+            <button class="mobile-drawer-link" onclick="closeMobileDrawer();showProfilePage()"><i data-lucide="user-round" aria-hidden="true"></i><span>Profile</span></button>
             <button class="mobile-drawer-link" onclick="closeMobileDrawer();showLikedSongs()"><i data-lucide="heart" aria-hidden="true"></i><span>Favorites</span></button>
             <button class="mobile-drawer-link" onclick="closeMobileDrawer();showPlaylists()"><i data-lucide="list-music" aria-hidden="true"></i><span>Playlists</span></button>
             <button class="mobile-drawer-link" onclick="closeMobileDrawer();renderStatsPage()"><i data-lucide="chart-no-axes-column-increasing" aria-hidden="true"></i><span>Stats</span></button>
@@ -36098,6 +36156,148 @@ title: "Bore",
             }
         };
 
+        let profileAccount = null;
+        let profileDetails = { displayName: 'User', bio: '', photo: '' };
+        const profileDefaultAvatar = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="#25271f"/><circle cx="32" cy="24" r="11" fill="#c8f542"/><path d="M12 57c1-13 9-20 20-20s19 7 20 20" fill="#c8f542"/></svg>');
+        function googleProfileName() {
+            return profileAccount?.displayName?.trim() || profileAccount?.email?.split('@')[0] || 'User';
+        }
+        function googleProfilePhoto() {
+            return safeProfilePhoto(profileAccount?.photoURL) || profileDefaultAvatar;
+        }
+        let profilePhotoDraft = '';
+        let profileDirty = false;
+        const profileStorageKey = (user) => 'falconx_profile_v1_' + (user?.uid || 'guest');
+        function safeProfilePhoto(value) {
+            const photo = String(value || '');
+            return /^(https:\/\/|data:image\/(png|jpeg|webp);base64,)/i.test(photo) && photo.length <= 160000 ? photo : '';
+        }
+        function updateProfileIdentity() {
+            const name = document.getElementById('userDisplayNameMain');
+            if (name && profileAccount) name.textContent = googleProfileName();
+            const photo = googleProfilePhoto();
+            if (profileAccount) ['userAvatarMain', 'mobileUserAvatar'].forEach((id) => {
+                const image = document.getElementById(id);
+                if (image && image.getAttribute('src') !== photo) image.src = photo;
+            });
+        }
+        window.__applyFalconProfile = (remote, user) => {
+            if ((profileAccount?.uid || '') !== (user?.uid || '')) profileDirty = false;
+            profileAccount = user || null;
+            let saved = {};
+            try { saved = JSON.parse(localStorage.getItem(profileStorageKey(user)) || '{}'); } catch (e) {}
+            const data = remote || saved;
+            profileDetails = {
+                displayName: String(user?.displayName || user?.email?.split('@')[0] || 'User').slice(0, 60),
+                bio: String(data.bio || '').slice(0, 240),
+                photo: safeProfilePhoto(user?.photoURL)
+            };
+            if (remote) {
+                try { localStorage.setItem(profileStorageKey(user), JSON.stringify(profileDetails)); } catch (e) {}
+            }
+            updateProfileIdentity();
+            if (!profileDirty && document.querySelector('.profile-page')) showProfilePage();
+        };
+        function showProfilePage() {
+            setNavActive('navProfile');
+            setMobileBack(true);
+            profileDirty = false;
+            profilePhotoDraft = profileDetails.photo;
+            const main = document.getElementById('mainArea');
+            const totalPlays = Object.values(songPlayCounts || {}).reduce((sum, n) => sum + (Number(n) || 0), 0);
+            const stats = [
+                ['heart', likedSongs.size, 'Liked songs'],
+                ['list-music', Object.keys(playlists).length, 'Playlists'],
+                ['download', downloadedFiles.size, 'Downloads'],
+                ['headphones', totalPlays, 'Plays']
+            ];
+            main.innerHTML = `<section class="profile-page">
+                <div class="profile-page-heading"><div><div class="profile-eyebrow">FALCONX ACCOUNT</div><h1>My profile</h1><p>Manage your identity and listening space.</p></div></div>
+                <div class="profile-hero">
+                    <div class="profile-photo"><img id="profilePreview" src="${escH(googleProfilePhoto())}" alt="Profile photo"></div>
+                    <div><h2 id="profileHeroName">${escH(googleProfileName())}</h2><p>${escH(profileAccount?.email || 'Sign in with Google')}</p></div>
+                    <span class="profile-account-badge">User</span>
+                </div>
+                <div class="profile-stats">${stats.map(([icon, count, label]) => `<div class="profile-stat">${uiIcon(icon)}<strong>${count}</strong><span>${label}</span></div>`).join('')}</div>
+                <form class="profile-form" oninput="profileDirty=true" onsubmit="saveProfileDetails(event)">
+                    <h2>Profile details</h2>
+                    <label>Google display name<input id="profileNameInput" readonly value="${escH(googleProfileName())}" autocomplete="nickname"></label>
+                    <label>About you<textarea id="profileBioInput" maxlength="240" rows="3" placeholder="Tell us about your music taste">${escH(profileDetails.bio)}</textarea></label>
+                    <p>Your name and photo come from your Google account.</p>
+                    <div class="profile-form-footer"><span id="profileSaveStatus">${profileAccount ? 'Changes sync to your account' : 'Saved on this device'}</span><button class="profile-save" type="submit">Save changes</button></div>
+                </form>
+                <div class="profile-settings"><h2>Account and settings</h2>
+                    <button onclick="openAppearance()">${uiIcon('palette')}<span>Appearance</span>${uiIcon('chevron-right')}</button>
+                    <button onclick="renderAudioPage()">${uiIcon('sliders-horizontal')}<span>Audio settings</span>${uiIcon('chevron-right')}</button>
+                    <button onclick="renderSettingsPage()">${uiIcon('settings-2')}<span>App settings</span>${uiIcon('chevron-right')}</button>
+                    <button onclick="${profileAccount ? 'switchGoogleAccount()' : 'signInWithGoogle()'}">${uiIcon('users')}<span>${profileAccount ? 'Switch Google account' : 'Sign in with Google'}</span>${uiIcon('chevron-right')}</button>
+                    ${profileAccount ? `<button onclick="signOut()">${uiIcon('log-out')}<span>Sign out</span>${uiIcon('chevron-right')}</button>` : ''}
+                </div>
+            </section>`;
+            main.scrollTop = 0;
+            renderLucideIcons(main);
+        }
+        function chooseProfilePhoto(input) {
+            const file = input.files?.[0];
+            if (!file) return;
+            if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+                showToast('Choose a PNG, JPEG or WebP image');
+                return;
+            }
+            const url = URL.createObjectURL(file);
+            const image = new Image();
+            image.onload = () => {
+                try {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = canvas.height = 256;
+                    const size = Math.min(image.width, image.height);
+                    canvas.getContext('2d').drawImage(image, (image.width-size)/2, (image.height-size)/2, size, size, 0, 0, 256, 256);
+                    const photo = canvas.toDataURL('image/jpeg', .8);
+                    if (photo.length > 160000) throw new Error('Image too large');
+                    profilePhotoDraft = photo;
+                    profileDirty = true;
+                    const preview = document.getElementById('profilePreview');
+                    if (preview) preview.src = photo;
+                } catch (e) { showToast('Unable to prepare this photo'); }
+                finally { URL.revokeObjectURL(url); }
+            };
+            image.onerror = () => { URL.revokeObjectURL(url); showToast('Unable to open this photo'); };
+            image.src = url;
+        }
+        function resetProfilePhoto() {
+            profilePhotoDraft = safeProfilePhoto(profileAccount?.photoURL);
+            profileDirty = true;
+            const preview = document.getElementById('profilePreview');
+            if (preview) preview.src = profilePhotoDraft || 'images/falconn.jpeg';
+        }
+        function saveProfileDetails(event) {
+            event.preventDefault();
+            const displayName = document.getElementById('profileNameInput').value.trim();
+            if (!displayName) { showToast('Enter a display name'); return; }
+            profileDetails = { displayName, bio: document.getElementById('profileBioInput').value.trim(), photo: profilePhotoDraft };
+            try { localStorage.setItem(profileStorageKey(profileAccount), JSON.stringify(profileDetails)); }
+            catch (e) { showToast('Unable to save profile on this device'); return; }
+            profileDirty = false;
+            updateProfileIdentity();
+            const heroName = document.getElementById('profileHeroName');
+            if (heroName) heroName.textContent = displayName;
+            showToast('Profile saved');
+            if (profileAccount && window.__saveFalconProfile) {
+                const status = document.getElementById('profileSaveStatus');
+                if (status) status.textContent = 'Syncing profile…';
+                window.__saveFalconProfile(profileDetails).then(() => {
+                    if (status?.isConnected) status.textContent = 'Profile synced';
+                }).catch(() => {
+                    if (status?.isConnected) status.textContent = 'Saved locally. Cloud sync failed.';
+                });
+            }
+        }
+        window.showProfilePage = showProfilePage;
+        window.chooseProfilePhoto = chooseProfilePhoto;
+        window.resetProfilePhoto = resetProfilePhoto;
+        window.saveProfileDetails = saveProfileDetails;
+        window.__applyFalconProfile(null, null);
+
         window.showDesktopProfileMenu = (e) => {
             e.stopPropagation();
             closeDropdown();
@@ -36123,7 +36323,7 @@ title: "Bore",
                     </div>
                 </div>
                 <div class="desktop-profile-divider"></div>
-                <button class="desktop-profile-menu-item" role="menuitem" onclick="closeDropdown();showToast('Profile settings coming soon')"><i data-lucide="user" aria-hidden="true"></i><span>Profile</span></button>
+                <button class="desktop-profile-menu-item" role="menuitem" onclick="closeDropdown();showProfilePage()"><i data-lucide="user" aria-hidden="true"></i><span>Profile</span></button>
                 <button class="desktop-profile-menu-item" role="menuitem" onclick="closeDropdown();showLikedSongs()"><i data-lucide="heart" aria-hidden="true"></i><span>Liked Songs</span></button>
                 <button class="desktop-profile-menu-item" role="menuitem" onclick="closeDropdown();showPlaylists()"><i data-lucide="list-music" aria-hidden="true"></i><span>Playlists</span></button>
                 <button class="desktop-profile-menu-item" role="menuitem" onclick="closeDropdown();showDownloads()"><i data-lucide="download" aria-hidden="true"></i><span>Downloads</span></button>

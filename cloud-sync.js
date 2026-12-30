@@ -669,6 +669,10 @@ const firebaseConfig = {
         subscribe(userCollection('playlists'), 'playlists', handlePlaylistsSnapshot);
         subscribe(query(userCollection('recentlyPlayed'), orderBy('playedAt', 'desc'), limit(40)), 'recently played', handleRecentSnapshot);
         subscribe(userCollection('listeningHistory'), 'listening history', handleHistorySnapshot);
+        subscribe(categoryRef(uid, 'profile', 'details'), 'profile', (snapshot, currentUid, currentGeneration) => {
+            if (currentUid !== activeUid || currentGeneration !== authGeneration) return;
+            if (snapshot.exists()) window.__applyFalconProfile?.(snapshot.data(), auth.currentUser);
+        });
         subscribe(categoryRef(uid, 'userSettings', 'preferences'), 'user settings', (snapshot, currentUid, currentGeneration) => {
             if (currentGeneration !== authGeneration || currentUid !== activeUid) return;
             if (snapshot.metadata.fromCache && !snapshot.metadata.hasPendingWrites) return;
@@ -1217,6 +1221,7 @@ const firebaseConfig = {
             if (mobileUser) mobileUser.style.display = 'none';
             if (mobileAvatar) mobileAvatar.removeAttribute('src');
         }
+        window.__applyFalconProfile?.(null, user);
     }
 
     function stopListeners() {
@@ -1365,6 +1370,15 @@ const firebaseConfig = {
     const auth = getAuth(app);
     const db = getFirestore(app);
     const fbSignOut = firebaseSignOut;
+    window.__saveFalconProfile = async (profile) => {
+        if (!auth.currentUser) throw new Error('Sign in to sync your profile');
+        await setDoc(categoryRef(auth.currentUser.uid, 'profile', 'details'), {
+            displayName: String(profile.displayName || '').slice(0, 60),
+            bio: String(profile.bio || '').slice(0, 240),
+            photo: String(profile.photo || '').slice(0, 160000),
+            updatedAt: serverTimestamp()
+        });
+    };
 
     try {
         await setPersistence(auth, browserLocalPersistence);
