@@ -36983,7 +36983,7 @@ title: "Bore",
         }
 
         function syncMediaFocusPlayback(reason = 'media-focus') {
-            if (isPlatformAudioInterrupted() || hasCompetingMediaPlayback()) {
+            if (isPlatformAudioInterrupted() || hasCompetingMediaPlayback() || document.hidden) {
                 if (currentSong && playbackIntended && !audio.paused) {
                     mediaFocusPaused = true;
                     audio.pause();
